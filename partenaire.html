@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Partenaire — EXPERT.24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .panel{display:none}.panel.active{display:block}
+    .order-card{background:var(--white);border:1px solid var(--gray-border);border-radius:var(--radius);padding:20px;margin-bottom:14px;transition:var(--transition)}
+    .order-card:hover{box-shadow:var(--shadow)}
+    .wallet-card{background:linear-gradient(135deg,var(--orange),var(--orange-dark));color:white;border-radius:var(--radius);padding:28px}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">E</div>
+      <span class="logo-text">EXPERT<span>.24</span></span>
+    </a>
+    <div class="nav-actions" style="gap:16px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" id="header-avatar">?</div>
+        <div>
+          <div id="header-name" style="font-weight:700;font-size:0.88rem">Partenaire</div>
+          <div style="font-size:0.75rem;color:var(--orange)" id="header-type">Agent</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Tableau de bord</div>
+        <a class="sidebar-link active" onclick="showPanel('dashboard',this)"><i class="fas fa-th-large"></i><span>Accueil</span></a>
+        <a class="sidebar-link" onclick="showPanel('orders',this)">
+          <i class="fas fa-list-alt"></i><span>Commandes</span>
+          <span class="sidebar-badge" id="partner-order-badge">0</span>
+        </a>
+        <a class="sidebar-link" onclick="showPanel('wallet',this)"><i class="fas fa-wallet"></i><span>Portefeuille</span></a>
+        <a class="sidebar-link" onclick="showPanel('commissions',this)"><i class="fas fa-chart-bar"></i><span>Commissions</span></a>
+        <a class="sidebar-link" onclick="showPanel('history',this)"><i class="fas fa-history"></i><span>Historique</span></a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Compte</div>
+        <a class="sidebar-link" onclick="showPanel('profile',this)"><i class="fas fa-user-circle"></i><span>Mon profil</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-avatar">?</div>
+      <div>
+        <div class="sidebar-user-name" id="sidebar-user-name">Partenaire</div>
+        <div style="font-size:0.75rem;color:var(--orange)" id="sidebar-user-role">Agent</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main" id="dashboard-main">
+
+    <!-- PANEL: DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Bonjour, <span id="welcome-name" style="color:var(--orange)">Partenaire</span> 👋</h1>
+          <p class="page-subtitle">Voici votre activité du jour</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-tasks"></i></div>
+          <div class="stat-value" id="pstat-new">0</div>
+          <div class="stat-label">Nouvelles commandes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+          <div class="stat-value" id="pstat-done">0</div>
+          <div class="stat-label">Traitées aujourd'hui</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-coins"></i></div>
+          <div class="stat-value" id="pstat-commission">0 F</div>
+          <div class="stat-label">Commissions du mois</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-wallet"></i></div>
+          <div class="stat-value" id="pstat-balance">0 F</div>
+          <div class="stat-label">Solde disponible</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:24px">
+        <!-- Commandes à traiter -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h3 class="card-title">À traiter</h3>
+            <button class="btn btn-outline btn-sm" onclick="showPanel('orders',null)">Voir tout</button>
+          </div>
+          <div id="partner-pending-orders"></div>
+        </div>
+
+        <!-- Portefeuille -->
+        <div>
+          <div class="wallet-card" style="margin-bottom:20px">
+            <div style="font-size:0.85rem;opacity:0.85;margin-bottom:8px"><i class="fas fa-wallet" style="margin-right:6px"></i>Mon portefeuille</div>
+            <div style="font-size:2.4rem;font-weight:900" id="wallet-balance-display">0 F</div>
+            <div style="font-size:0.85rem;opacity:0.75;margin-top:4px">Solde disponible</div>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.2);display:flex;justify-content:space-between">
+              <div>
+                <div style="font-size:0.75rem;opacity:0.7">En attente</div>
+                <div style="font-weight:700" id="wallet-pending-display">0 F</div>
+              </div>
+              <div>
+                <div style="font-size:0.75rem;opacity:0.7">Total gagné</div>
+                <div style="font-weight:700" id="wallet-total-display">0 F</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="openWithdrawModal()">
+            <i class="fas fa-arrow-up"></i> Demander un retrait
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: COMMANDES -->
+    <div class="panel" id="panel-orders">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Commandes assignées</h1>
+          <p class="page-subtitle">Gérez et traitez les commandes qui vous sont attribuées</p>
+        </div>
+      </div>
+
+      <!-- Tabs: À traiter / Terminées -->
+      <div class="tab-container card">
+        <div class="tabs" id="orders-tabs">
+          <div class="tab active" data-tab="todo">À traiter <span class="badge badge-orange" id="tab-todo-count">0</span></div>
+          <div class="tab" data-tab="done">Terminées <span class="badge badge-success" id="tab-done-count">0</span></div>
+          <div class="tab" data-tab="all">Toutes</div>
+        </div>
+        <div id="tab-todo" class="tab-panel active">
+          <div id="orders-todo-list" style="padding:4px 0"></div>
+        </div>
+        <div id="tab-done" class="tab-panel">
+          <div id="orders-done-list" style="padding:4px 0"></div>
+        </div>
+        <div id="tab-all" class="tab-panel">
+          <div class="table-wrapper">
+            <table><thead><tr><th>N°</th><th>Client</th><th>Produit</th><th>Bénéficiaire</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead>
+            <tbody id="orders-all-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PORTEFEUILLE -->
+    <div class="panel" id="panel-wallet">
+      <div class="page-header">
+        <div><h1 class="page-title">Mon portefeuille</h1></div>
+        <button class="btn btn-primary" onclick="openWithdrawModal()"><i class="fas fa-arrow-up"></i> Retrait</button>
+      </div>
+      <div class="grid-3" style="gap:20px;margin-bottom:28px">
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-value" id="w-available">0 F</div>
+          <div class="stat-label">Solde disponible</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+          <div class="stat-value" id="w-pending">0 F</div>
+          <div class="stat-label">En attente</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-trophy"></i></div>
+          <div class="stat-value" id="w-total">0 F</div>
+          <div class="stat-label">Total gagné</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Historique des gains</h3></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Date</th><th>Commande</th><th>Type</th><th>Commission</th><th>Statut</th></tr></thead>
+            <tbody id="wallet-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: COMMISSIONS -->
+    <div class="panel" id="panel-commissions">
+      <div class="page-header">
+        <div><h1 class="page-title">Mes commissions</h1></div>
+      </div>
+      <div class="card" style="margin-bottom:24px;background:var(--orange-bg);border:2px solid var(--orange)">
+        <h3 style="font-weight:800;margin-bottom:16px;color:var(--orange)"><i class="fas fa-info-circle"></i> Barème des commissions</h3>
+        <div id="commission-table"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Mes commissions par opérateur</h3></div>
+        <div id="commission-by-op" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: HISTORIQUE -->
+    <div class="panel" id="panel-history">
+      <div class="page-header">
+        <div><h1 class="page-title">Historique complet</h1></div>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>N° Commande</th><th>Opérateur</th><th>Produit</th><th>Bénéficiaire</th><th>Commission</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PROFIL -->
+    <div class="panel" id="panel-profile">
+      <div class="page-header">
+        <div><h1 class="page-title">Mon profil</h1></div>
+      </div>
+      <div class="grid-2" style="gap:24px;align-items:start">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Informations</h3></div>
+          <form onsubmit="e=>e.preventDefault()">
+            <div class="form-group"><label class="form-label">Prénom</label><input type="text" class="form-control" id="p-prenom"></div>
+            <div class="form-group"><label class="form-label">Nom</label><input type="text" class="form-control" id="p-nom"></div>
+            <div class="form-group"><label class="form-label">Téléphone</label><input type="tel" class="form-control" id="p-tel"></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="p-email"></div>
+            <div class="form-group"><label class="form-label">Ville</label><input type="text" class="form-control" id="p-ville"></div>
+            <div class="form-group"><label class="form-label">Type de service</label><input type="text" class="form-control" id="p-type" readonly></div>
+            <button type="button" class="btn btn-primary" onclick="Toast.show('Profil mis à jour !','success')"><i class="fas fa-save"></i> Enregistrer</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Sécurité</h3></div>
+          <form onsubmit="e=>e.preventDefault()">
+            <div class="form-group"><label class="form-label">Ancien mot de passe</label><input type="password" class="form-control"></div>
+            <div class="form-group"><label class="form-label">Nouveau mot de passe</label><input type="password" class="form-control"></div>
+            <div class="form-group"><label class="form-label">Confirmer</label><input type="password" class="form-control"></div>
+            <button type="button" class="btn btn-primary" onclick="Toast.show('Mot de passe modifié !','success')"><i class="fas fa-key"></i> Modifier</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal: Traiter une commande -->
+<div class="modal-overlay" id="treat-modal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-cog" style="color:var(--orange);margin-right:8px"></i>Traiter la commande</h3>
+      <button class="modal-close" onclick="Modal.close('treat-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="treat-modal-body"></div>
+  </div>
+</div>
+
+<!-- Modal: Retrait -->
+<div class="modal-overlay" id="withdraw-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-arrow-up" style="color:var(--orange);margin-right:8px"></i>Demander un retrait</h3>
+      <button class="modal-close" onclick="Modal.close('withdraw-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info"><i class="fas fa-info-circle"></i> Solde disponible : <strong id="modal-balance">0 F</strong></div>
+      <form onsubmit="submitWithdraw(event)">
+        <div class="form-group">
+          <label class="form-label">Montant à retirer (F CFA)</label>
+          <input type="number" class="form-control" id="withdraw-amount" min="1000" placeholder="Minimum : 1 000 F CFA" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Opérateur de réception</label>
+          <select class="form-select" id="withdraw-op" required>
+            <option value="">Choisissez</option>
+            <option value="orange">Orange Money</option>
+            <option value="mtn">MTN Money</option>
+            <option value="moov">Moov Money</option>
+            <option value="wave">Wave</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Numéro de réception</label>
+          <input type="tel" class="form-control" id="withdraw-num" placeholder="+225 07 XX XX XX XX" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> Envoyer la demande</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!Auth.requireAuth('partner')) return;
+    loadPartnerDashboard();
+    initTabs();
+  });
+
+  function loadPartnerDashboard() {
+    const u = App.currentUser;
+    const partner = DemoData.partners.find(p => p.id === u.id) || u;
+
+    // Header
+    document.getElementById('welcome-name').textContent = u.prenom;
+    document.getElementById('header-name').textContent = u.prenom + ' ' + u.nom;
+    document.getElementById('header-avatar').textContent = (u.prenom[0] + u.nom[0]).toUpperCase();
+    document.getElementById('header-type').textContent = partner.type || 'Partenaire';
+    document.getElementById('sidebar-avatar').textContent = (u.prenom[0] + u.nom[0]).toUpperCase();
+    document.getElementById('sidebar-user-name').textContent = u.prenom + ' ' + u.nom;
+    document.getElementById('sidebar-user-role').textContent = partner.type || 'Partenaire';
+
+    // Profile
+    document.getElementById('p-prenom').value = u.prenom;
+    document.getElementById('p-nom').value = u.nom;
+    document.getElementById('p-tel').value = u.tel;
+    document.getElementById('p-email').value = u.email;
+    document.getElementById('p-ville').value = partner.ville || '';
+    document.getElementById('p-type').value = partner.type || '';
+
+    // Commandes assignées
+    const myOrders = DemoData.orders.filter(o => o.partenaireId === u.id);
+    const pending = myOrders.filter(o => ['assigned','processing','validating'].includes(o.status));
+    const done = myOrders.filter(o => o.status === 'done');
+
+    // Stats
+    document.getElementById('pstat-new').textContent = pending.length;
+    document.getElementById('pstat-done').textContent = done.length;
+    document.getElementById('partner-order-badge').textContent = pending.length;
+    document.getElementById('tab-todo-count').textContent = pending.length;
+    document.getElementById('tab-done-count').textContent = done.length;
+
+    // Commissions calculées
+    let totalCommission = 0;
+    myOrders.forEach(o => {
+      const p = App.products.find(pr => pr.name === o.produit);
+      if (p) totalCommission += p.commission;
+    });
+    document.getElementById('pstat-commission').textContent = Utils.formatCurrency(totalCommission);
+
+    // Portefeuille
+    const solde = partner.solde || 45200;
+    const soldeAttente = partner.soldeEnAttente || 12000;
+    document.getElementById('pstat-balance').textContent = Utils.formatCurrency(solde);
+    document.getElementById('wallet-balance-display').textContent = Utils.formatCurrency(solde);
+    document.getElementById('wallet-pending-display').textContent = Utils.formatCurrency(soldeAttente);
+    document.getElementById('wallet-total-display').textContent = Utils.formatCurrency(solde + soldeAttente);
+    document.getElementById('w-available').textContent = Utils.formatCurrency(solde);
+    document.getElementById('w-pending').textContent = Utils.formatCurrency(soldeAttente);
+    document.getElementById('w-total').textContent = Utils.formatCurrency(solde + soldeAttente);
+    document.getElementById('modal-balance').textContent = Utils.formatCurrency(solde);
+
+    // Render orders
+    renderPartnerPendingOrders(pending);
+    renderOrdersList('orders-todo-list', pending, true);
+    renderOrdersList('orders-done-list', done, false);
+    renderOrdersTable(myOrders);
+    renderWalletHistory(myOrders);
+    renderHistory(myOrders);
+    renderCommissions();
+  }
+
+  function renderPartnerPendingOrders(orders) {
+    const el = document.getElementById('partner-pending-orders');
+    if (!orders.length) {
+      el.innerHTML = '<p style="text-align:center;padding:24px;color:var(--gray)">Aucune commande à traiter pour l\'instant</p>';
+      return;
+    }
+    el.innerHTML = orders.slice(0, 4).map(o => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-border)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="width:36px;height:36px;font-size:0.8rem;background:var(--orange-bg);color:var(--orange)">${Utils.getOperator(o.operateur).short}</div>
+          <div>
+            <div style="font-weight:700;font-size:0.88rem">${o.id}</div>
+            <div style="font-size:0.75rem;color:var(--gray)">${o.produit} • ${o.beneficiaire}</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openTreatModal('${o.id}')">Traiter</button>
+      </div>
+    `).join('');
+  }
+
+  function renderOrdersList(containerId, orders, showTreat) {
+    const el = document.getElementById(containerId);
+    if (!orders.length) { el.innerHTML = '<p style="text-align:center;padding:24px;color:var(--gray)">Aucune commande</p>'; return; }
+    el.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <strong style="color:var(--orange);font-size:1.05rem">${o.id}</strong>
+              ${Utils.getStatusBadge(o.status)}
+            </div>
+            <div style="display:grid;grid-template-columns:auto auto;gap:8px 24px;font-size:0.88rem">
+              <span><i class="fas fa-sim-card" style="color:var(--orange);margin-right:5px"></i>${Utils.getOperator(o.operateur).name}</span>
+              <span><i class="fas fa-box" style="color:var(--orange);margin-right:5px"></i>${o.produit}</span>
+              <span><i class="fas fa-mobile-alt" style="color:var(--orange);margin-right:5px"></i>${o.beneficiaire}</span>
+              <span><i class="fas fa-coins" style="color:var(--orange);margin-right:5px"></i>${Utils.formatCurrency(o.total)}</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--gray);margin-top:8px"><i class="fas fa-clock" style="margin-right:4px"></i>${Utils.formatDate(o.createdAt)}</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            ${showTreat ? `<button class="btn btn-primary btn-sm" onclick="openTreatModal('${o.id}')"><i class="fas fa-play"></i> Traiter</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="viewOrder('${o.id}')"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderOrdersTable(orders) {
+    const tbody = document.getElementById('orders-all-tbody');
+    tbody.innerHTML = orders.map(o => `
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${o.clientId}</td>
+        <td>${o.produit}</td>
+        <td>${o.beneficiaire}</td>
+        <td style="color:var(--orange);font-weight:700">${Utils.formatCurrency(o.total)}</td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="openTreatModal('${o.id}')"><i class="fas fa-cog"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  function renderWalletHistory(orders) {
+    const tbody = document.getElementById('wallet-history-tbody');
+    tbody.innerHTML = orders.map(o => {
+      const p = App.products.find(pr => pr.name === o.produit);
+      const comm = p ? p.commission : Math.floor(o.montant * 0.05);
+      return `<tr>
+        <td>${Utils.formatDateShort(o.createdAt)}</td>
+        <td><strong>${o.id}</strong></td>
+        <td><span class="badge badge-orange">${o.famille}</span></td>
+        <td style="color:var(--success);font-weight:700">+${Utils.formatCurrency(comm)}</td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderHistory(orders) {
+    const tbody = document.getElementById('history-tbody');
+    tbody.innerHTML = orders.reverse().map(o => {
+      const p = App.products.find(pr => pr.name === o.produit);
+      const comm = p ? p.commission : Math.floor(o.montant * 0.05);
+      return `<tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${Utils.getOperatorBadge(o.operateur)}</td>
+        <td>${o.produit}</td>
+        <td>${o.beneficiaire}</td>
+        <td style="color:var(--success);font-weight:700">+${Utils.formatCurrency(comm)}</td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+        <td>${Utils.formatDateShort(o.createdAt)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderCommissions() {
+    const tableEl = document.getElementById('commission-table');
+    tableEl.innerHTML = `
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Famille</th><th>Exemple produit</th><th>Commission partenaire</th><th>Commission plateforme</th></tr></thead>
+          <tbody>
+            ${App.products.slice(0, 8).map(p => `
+              <tr>
+                <td><span class="badge badge-orange">${App.productFamilies[p.family]?.label || p.family}</span></td>
+                <td>${p.name}</td>
+                <td style="color:var(--success);font-weight:700">${Utils.formatCurrency(p.commission)}</td>
+                <td style="color:var(--orange);font-weight:700">${Utils.formatCurrency(Math.floor(p.commission * 0.3))}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    // By operator
+    const byOpEl = document.getElementById('commission-by-op');
+    byOpEl.innerHTML = App.operators.map(op => {
+      const opOrders = DemoData.orders.filter(o => o.partenaireId === App.currentUser.id && o.operateur === op.id);
+      let total = 0;
+      opOrders.forEach(o => { const p = App.products.find(pr => pr.name === o.produit); if (p) total += p.commission; });
+      return `
+        <div style="text-align:center;padding:20px;background:var(--gray-light);border-radius:var(--radius)">
+          <div class="op-btn-logo ${op.gradient}" style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:white;margin:0 auto 10px;${op.id==='mtn'?'color:#1a1a1a':''}">${op.short}</div>
+          <div style="font-weight:700">${op.name}</div>
+          <div style="font-size:1.2rem;font-weight:900;color:var(--orange);margin-top:6px">${Utils.formatCurrency(total)}</div>
+          <div style="font-size:0.75rem;color:var(--gray)">${opOrders.length} opération(s)</div>
+        </div>`;
+    }).join('');
+  }
+
+  function openTreatModal(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (!o) return;
+    document.getElementById('treat-modal-body').innerHTML = `
+      <div style="background:var(--orange-bg);border-radius:var(--radius-sm);padding:16px;margin-bottom:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.88rem">
+          <div><span style="color:var(--gray)">Commande</span><br><strong style="color:var(--orange)">${o.id}</strong></div>
+          <div><span style="color:var(--gray)">Statut</span><br>${Utils.getStatusBadge(o.status)}</div>
+          <div><span style="color:var(--gray)">Opérateur</span><br><strong>${Utils.getOperator(o.operateur).name}</strong></div>
+          <div><span style="color:var(--gray)">Produit</span><br><strong>${o.produit}</strong></div>
+          <div><span style="color:var(--gray)">Bénéficiaire</span><br><strong>${o.beneficiaire}</strong></div>
+          <div><span style="color:var(--gray)">Total client</span><br><strong style="color:var(--orange)">${Utils.formatCurrency(o.total)}</strong></div>
+        </div>
+      </div>
+      <form onsubmit="submitOrderTreatment('${orderId}',event)">
+        <div class="form-group">
+          <label class="form-label">Référence d'exécution *</label>
+          <input type="text" class="form-control" id="treat-ref" placeholder="Ex: REF12345678" required>
+          <div class="input-hint">Entrez la référence de l'opération effectuée</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commentaire</label>
+          <textarea class="form-control" id="treat-comment" rows="3" placeholder="Remarques ou informations supplémentaires" style="resize:vertical"></textarea>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:4px">
+          <button type="submit" class="btn btn-primary flex-1" style="flex:1"><i class="fas fa-check-circle"></i> Confirmer l'exécution</button>
+          <button type="button" class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="rejectOrder('${orderId}')"><i class="fas fa-times-circle"></i> Signaler un problème</button>
+        </div>
+      </form>
+    `;
+    Modal.open('treat-modal');
+  }
+
+  function submitOrderTreatment(orderId, e) {
+    e.preventDefault();
+    const ref = document.getElementById('treat-ref').value;
+    const comment = document.getElementById('treat-comment').value;
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) {
+      o.status = 'validating';
+      o.partnerRef = ref;
+      o.partnerComment = comment;
+      o.updatedAt = new Date().toISOString();
+    }
+    Modal.close('treat-modal');
+    Toast.show(`Commande ${orderId} soumise pour validation ! ✅`, 'success');
+    loadPartnerDashboard();
+  }
+
+  function rejectOrder(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) { o.status = 'rejected'; o.updatedAt = new Date().toISOString(); }
+    Modal.close('treat-modal');
+    Toast.show('Problème signalé pour la commande ' + orderId, 'warning');
+    loadPartnerDashboard();
+  }
+
+  function viewOrder(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) openTreatModal(orderId);
+  }
+
+  function openWithdrawModal() { Modal.open('withdraw-modal'); }
+  function submitWithdraw(e) {
+    e.preventDefault();
+    const amount = parseInt(document.getElementById('withdraw-amount').value);
+    Modal.close('withdraw-modal');
+    Toast.show(`Demande de retrait de ${Utils.formatCurrency(amount)} envoyée ! Traitement sous 24h.`, 'success', 5000);
+    e.target.reset();
+  }
+
+  function showPanel(id, link) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id)?.classList.add('active');
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    if (link) link.classList.add('active');
+  }
+</script>
+</body>
+</html>

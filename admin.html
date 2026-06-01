@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration — EXPERT.24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .panel{display:none}.panel.active{display:block}
+    .admin-sidebar{background:#111}
+    .admin-sidebar .sidebar-link{color:rgba(255,255,255,0.65)}
+    .admin-sidebar .sidebar-link:hover,.admin-sidebar .sidebar-link.active{color:var(--orange);background:rgba(255,107,0,0.1);border-left-color:var(--orange)}
+    .admin-header{background:linear-gradient(135deg,#111,#222)}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- HEADER Admin -->
+<header class="header admin-header" style="background:linear-gradient(135deg,#111,#1a1a1a)">
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon" style="background:var(--orange)">E</div>
+      <span class="logo-text" style="color:white">EXPERT<span style="color:var(--orange)">.24</span></span>
+      <span style="background:var(--orange);color:white;font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:8px">ADMIN</span>
+    </a>
+    <div class="nav-actions" style="gap:16px">
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:rgba(255,255,255,0.7)">
+        <div style="width:8px;height:8px;background:var(--success);border-radius:50%"></div>
+        Système opérationnel
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" id="header-avatar">A</div>
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;color:white" id="header-name">Administrateur</div>
+          <div style="font-size:0.72rem;color:var(--orange)">Super Admin</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" style="background:rgba(220,38,38,0.15);color:#f87171;border:1px solid rgba(220,38,38,0.3)" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR Admin -->
+  <aside class="sidebar admin-sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Vue d'ensemble</div>
+        <a class="sidebar-link active" onclick="showPanel('dashboard',this)"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Gestion</div>
+        <a class="sidebar-link" onclick="showPanel('orders',this)">
+          <i class="fas fa-shopping-bag"></i><span>Commandes</span>
+          <span class="sidebar-badge" id="badge-pending-orders">0</span>
+        </a>
+        <a class="sidebar-link" onclick="showPanel('payments',this)">
+          <i class="fas fa-credit-card"></i><span>Paiements</span>
+          <span class="sidebar-badge" id="badge-pending-pay">0</span>
+        </a>
+        <a class="sidebar-link" onclick="showPanel('tickets',this)">
+          <i class="fas fa-ticket-alt"></i><span>Tickets</span>
+          <span class="sidebar-badge" id="badge-open-tickets">0</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Catalogue</div>
+        <a class="sidebar-link" onclick="showPanel('operators',this)"><i class="fas fa-sim-card"></i><span>Opérateurs</span></a>
+        <a class="sidebar-link" onclick="showPanel('products',this)"><i class="fas fa-box"></i><span>Produits</span></a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Utilisateurs</div>
+        <a class="sidebar-link" onclick="showPanel('clients',this)"><i class="fas fa-users"></i><span>Clients</span></a>
+        <a class="sidebar-link" onclick="showPanel('partners',this)"><i class="fas fa-handshake"></i><span>Partenaires</span></a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Système</div>
+        <a class="sidebar-link" onclick="showPanel('stats',this)"><i class="fas fa-chart-bar"></i><span>Statistiques</span></a>
+        <a class="sidebar-link" onclick="showPanel('journal',this)"><i class="fas fa-clipboard-list"></i><span>Journal</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="avatar" style="background:var(--orange)">AD</div>
+      <div>
+        <div class="sidebar-user-name">Admin Expert24</div>
+        <div style="font-size:0.72rem;color:var(--orange)">Super Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main" id="dashboard-main" style="background:#f0f0f0">
+
+    <!-- PANEL: DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tableau de bord <span style="color:var(--orange)">Admin</span></h1>
+          <p class="page-subtitle">Vue d'ensemble de la plateforme EXPERT.24</p>
+        </div>
+        <div style="font-size:0.85rem;color:var(--gray)"><i class="fas fa-calendar-alt" style="margin-right:6px;color:var(--orange)"></i><span id="current-date"></span></div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-shopping-bag"></i></div>
+          <div class="stat-value" id="kpi-orders">0</div>
+          <div class="stat-label">Commandes totales</div>
+          <div class="stat-trend up"><i class="fas fa-arrow-up"></i> +12% ce mois</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-users"></i></div>
+          <div class="stat-value" id="kpi-clients">0</div>
+          <div class="stat-label">Clients actifs</div>
+          <div class="stat-trend up"><i class="fas fa-arrow-up"></i> +5 cette semaine</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-handshake"></i></div>
+          <div class="stat-value" id="kpi-partners">0</div>
+          <div class="stat-label">Partenaires actifs</div>
+          <div class="stat-trend up"><i class="fas fa-arrow-up"></i> Stable</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-coins"></i></div>
+          <div class="stat-value" id="kpi-revenue">0 F</div>
+          <div class="stat-label">Chiffre d'affaires</div>
+          <div class="stat-trend up"><i class="fas fa-arrow-up"></i> +8% ce mois</div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="grid-2" style="gap:24px;margin-bottom:24px">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Commandes par statut</h3></div>
+          <div style="height:260px"><canvas id="statusChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Commandes par opérateur</h3></div>
+          <div style="height:260px"><canvas id="opChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Commandes récentes + Actions rapides -->
+      <div class="grid-2" style="gap:24px">
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h3 class="card-title">Commandes récentes</h3>
+            <button class="btn btn-outline btn-sm" onclick="showPanel('orders',null)">Voir tout</button>
+          </div>
+          <div class="table-wrapper">
+            <table id="recent-orders-table">
+              <thead><tr><th>N°</th><th>Opérateur</th><th>Produit</th><th>Total</th><th>Statut</th></tr></thead>
+              <tbody id="recent-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Actions rapides</h3></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-outline" style="justify-content:flex-start;gap:14px" onclick="showPanel('orders',null)">
+              <i class="fas fa-tasks" style="color:var(--orange);width:20px"></i> Gérer les commandes en attente
+              <span class="badge badge-orange" id="quick-pending">0</span>
+            </button>
+            <button class="btn btn-outline" style="justify-content:flex-start;gap:14px" onclick="showPanel('payments',null)">
+              <i class="fas fa-credit-card" style="color:var(--success);width:20px"></i> Valider les paiements
+              <span class="badge badge-success" id="quick-pay">0</span>
+            </button>
+            <button class="btn btn-outline" style="justify-content:flex-start;gap:14px" onclick="showPanel('tickets',null)">
+              <i class="fas fa-ticket-alt" style="color:var(--warning);width:20px"></i> Traiter les tickets
+              <span class="badge badge-warning" id="quick-tickets">0</span>
+            </button>
+            <button class="btn btn-outline" style="justify-content:flex-start;gap:14px" onclick="openAddProductModal()">
+              <i class="fas fa-plus-circle" style="color:var(--info);width:20px"></i> Ajouter un produit
+            </button>
+            <button class="btn btn-outline" style="justify-content:flex-start;gap:14px" onclick="openAddPartnerModal()">
+              <i class="fas fa-user-plus" style="color:var(--info);width:20px"></i> Ajouter un partenaire
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: COMMANDES -->
+    <div class="panel" id="panel-orders">
+      <div class="page-header">
+        <div><h1 class="page-title">Gestion des commandes</h1></div>
+      </div>
+      <div class="card" style="padding:14px;margin-bottom:16px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <select class="form-select" id="admin-filter-status" style="width:auto" onchange="renderAdminOrders()">
+            <option value="">Tous les statuts</option>
+            <option value="pending">En attente paiement</option>
+            <option value="paid">Paiement reçu</option>
+            <option value="assigned">Affectée</option>
+            <option value="processing">En traitement</option>
+            <option value="validating">En attente validation</option>
+            <option value="done">Terminée</option>
+            <option value="rejected">Rejetée</option>
+          </select>
+          <select class="form-select" id="admin-filter-op" style="width:auto" onchange="renderAdminOrders()">
+            <option value="">Tous les opérateurs</option>
+            <option value="orange">Orange</option>
+            <option value="mtn">MTN</option>
+            <option value="moov">Moov</option>
+            <option value="wave">Wave</option>
+          </select>
+          <input type="text" class="form-control" id="admin-search" placeholder="Rechercher une commande..." style="width:240px" oninput="renderAdminOrders()">
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>N°</th><th>Client</th><th>Opérateur</th><th>Produit</th><th>Bénéficiaire</th><th>Total</th><th>Partenaire</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PAIEMENTS -->
+    <div class="panel" id="panel-payments">
+      <div class="page-header">
+        <div><h1 class="page-title">Gestion des paiements</h1></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Commande</th><th>Client</th><th>Montant</th><th>Méthode</th><th>Réf. paiement</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="payments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: TICKETS -->
+    <div class="panel" id="panel-tickets">
+      <div class="page-header">
+        <div><h1 class="page-title">Tickets de réclamation</h1></div>
+      </div>
+      <div id="admin-tickets-list"></div>
+    </div>
+
+    <!-- PANEL: OPÉRATEURS -->
+    <div class="panel" id="panel-operators">
+      <div class="page-header">
+        <div><h1 class="page-title">Gestion des opérateurs</h1></div>
+        <button class="btn btn-primary" onclick="Toast.show('Fonctionnalité : Ajouter un opérateur','info')"><i class="fas fa-plus"></i> Ajouter</button>
+      </div>
+      <div class="grid-4" style="gap:20px">
+        ${['orange','mtn','moov','wave'].map(() => '').join('')}
+      </div>
+      <div id="operators-grid" class="grid-4" style="gap:20px"></div>
+    </div>
+
+    <!-- PANEL: PRODUITS -->
+    <div class="panel" id="panel-products">
+      <div class="page-header">
+        <div><h1 class="page-title">Gestion des produits</h1></div>
+        <button class="btn btn-primary" onclick="openAddProductModal()"><i class="fas fa-plus"></i> Ajouter un produit</button>
+      </div>
+      <div class="card" style="padding:14px;margin-bottom:16px">
+        <div style="display:flex;gap:12px">
+          <select class="form-select" id="prod-filter-op" style="width:auto" onchange="renderProducts()">
+            <option value="">Tous les opérateurs</option>
+            <option value="orange">Orange</option>
+            <option value="mtn">MTN</option>
+            <option value="moov">Moov</option>
+            <option value="wave">Wave</option>
+          </select>
+          <select class="form-select" id="prod-filter-fam" style="width:auto" onchange="renderProducts()">
+            <option value="">Toutes les familles</option>
+            <option value="internet">Internet</option>
+            <option value="appel">Appel</option>
+            <option value="sms">SMS</option>
+            <option value="momo">Mobile Money</option>
+            <option value="transfert">Transfert</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Opérateur</th><th>Famille</th><th>Nom</th><th>Prix</th><th>Commission</th><th>Description</th><th>Actions</th></tr></thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: CLIENTS -->
+    <div class="panel" id="panel-clients">
+      <div class="page-header">
+        <div><h1 class="page-title">Gestion des clients</h1></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Prénom</th><th>Nom</th><th>Téléphone</th><th>Email</th><th>Commandes</th><th>Statut</th><th>Inscription</th><th>Actions</th></tr></thead>
+            <tbody id="clients-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: PARTENAIRES -->
+    <div class="panel" id="panel-partners">
+      <div class="page-header">
+        <div><h1 class="page-title">Gestion des partenaires</h1></div>
+        <button class="btn btn-primary" onclick="openAddPartnerModal()"><i class="fas fa-plus"></i> Ajouter un partenaire</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Nom</th><th>Téléphone</th><th>Type</th><th>Ville</th><th>Solde</th><th>Commandes</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="partners-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: STATS -->
+    <div class="panel" id="panel-stats">
+      <div class="page-header">
+        <div><h1 class="page-title">Statistiques avancées</h1></div>
+      </div>
+      <div class="grid-2" style="gap:24px;margin-bottom:24px">
+        <div class="card"><div class="card-header"><h3 class="card-title">Revenus mensuels</h3></div><div style="height:300px"><canvas id="revenueChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Top produits</h3></div><div style="height:300px"><canvas id="productsChart"></canvas></div></div>
+      </div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Activité par service</h3></div>
+        <div style="height:200px"><canvas id="serviceChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- PANEL: JOURNAL -->
+    <div class="panel" id="panel-journal">
+      <div class="page-header">
+        <div><h1 class="page-title">Journal des opérations</h1></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Date/Heure</th><th>Utilisateur</th><th>Rôle</th><th>Action</th><th>Détails</th><th>IP</th></tr></thead>
+            <tbody id="journal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal: Affecter commande -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-user-check" style="color:var(--orange);margin-right:8px"></i>Affecter la commande</h3>
+      <button class="modal-close" onclick="Modal.close('assign-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="assign-modal-body"></div>
+  </div>
+</div>
+
+<!-- Modal: Ticket réponse -->
+<div class="modal-overlay" id="ticket-reply-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-reply" style="color:var(--orange);margin-right:8px"></i>Répondre au ticket</h3>
+      <button class="modal-close" onclick="Modal.close('ticket-reply-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="ticket-reply-body"></div>
+  </div>
+</div>
+
+<!-- Modal: Ajouter produit -->
+<div class="modal-overlay" id="add-product-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-plus-circle" style="color:var(--orange);margin-right:8px"></i>Ajouter un produit</h3>
+      <button class="modal-close" onclick="Modal.close('add-product-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitAddProduct(event)">
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group">
+            <label class="form-label">Opérateur</label>
+            <select class="form-select" id="np-op" required>
+              <option value="">Choisir</option>
+              <option value="orange">Orange</option>
+              <option value="mtn">MTN</option>
+              <option value="moov">Moov</option>
+              <option value="wave">Wave</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Famille</label>
+            <select class="form-select" id="np-family" required>
+              <option value="">Choisir</option>
+              <option value="internet">Internet</option>
+              <option value="appel">Appel</option>
+              <option value="sms">SMS</option>
+              <option value="momo">Mobile Money</option>
+              <option value="transfert">Transfert</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Nom du produit</label><input type="text" class="form-control" id="np-name" required></div>
+        <div class="form-group"><label class="form-label">Description</label><input type="text" class="form-control" id="np-desc" placeholder="Ex: Valable 3 jours"></div>
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group"><label class="form-label">Prix (F CFA)</label><input type="number" class="form-control" id="np-price" required min="0"></div>
+          <div class="form-group"><label class="form-label">Commission partenaire (F)</label><input type="number" class="form-control" id="np-commission" required min="0"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> Enregistrer le produit</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ajouter partenaire -->
+<div class="modal-overlay" id="add-partner-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-user-plus" style="color:var(--orange);margin-right:8px"></i>Ajouter un partenaire</h3>
+      <button class="modal-close" onclick="Modal.close('add-partner-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitAddPartner(event)">
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group"><label class="form-label">Prénom</label><input type="text" class="form-control" id="pp-prenom" required></div>
+          <div class="form-group"><label class="form-label">Nom</label><input type="text" class="form-control" id="pp-nom" required></div>
+        </div>
+        <div class="form-group"><label class="form-label">Téléphone</label><input type="tel" class="form-control" id="pp-tel" required></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="pp-email" required></div>
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group"><label class="form-label">Ville</label><input type="text" class="form-control" id="pp-ville"></div>
+          <div class="form-group">
+            <label class="form-label">Type de service</label>
+            <select class="form-select" id="pp-type" required>
+              <option value="">Choisir</option>
+              <option>Revendeur Internet</option>
+              <option>Revendeur Unités</option>
+              <option>Agent Mobile Money</option>
+              <option>Agent Transfert</option>
+              <option>Superviseur</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group"><label class="form-label">Login / Email</label><input type="email" class="form-control" id="pp-login" required></div>
+          <div class="form-group"><label class="form-label">Mot de passe</label><input type="password" class="form-control" id="pp-password" required minlength="6"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-save"></i> Créer le compte partenaire</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!Auth.requireAuth('admin')) return;
+    loadAdminDashboard();
+  });
+
+  function loadAdminDashboard() {
+    // Date
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    // KPIs
+    const totalOrders = DemoData.orders.length;
+    const totalClients = DemoData.clients.length;
+    const totalPartners = DemoData.partners.length;
+    const totalRevenue = DemoData.orders.reduce((s, o) => s + o.frais, 0);
+    document.getElementById('kpi-orders').textContent = totalOrders;
+    document.getElementById('kpi-clients').textContent = totalClients;
+    document.getElementById('kpi-partners').textContent = totalPartners;
+    document.getElementById('kpi-revenue').textContent = Utils.formatCurrency(totalRevenue);
+
+    // Badges
+    const pendingPay = DemoData.orders.filter(o => o.status === 'paid').length;
+    const pendingOrders = DemoData.orders.filter(o => ['paid','assigned'].includes(o.status)).length;
+    const openTickets = DemoData.tickets.filter(t => t.status === 'ouvert').length;
+    document.getElementById('badge-pending-orders').textContent = pendingOrders;
+    document.getElementById('badge-pending-pay').textContent = pendingPay;
+    document.getElementById('badge-open-tickets').textContent = openTickets;
+    document.getElementById('quick-pending').textContent = pendingOrders;
+    document.getElementById('quick-pay').textContent = pendingPay;
+    document.getElementById('quick-tickets').textContent = openTickets;
+
+    // Recent orders
+    const recentTbody = document.getElementById('recent-orders-tbody');
+    recentTbody.innerHTML = DemoData.orders.slice(-5).reverse().map(o => `
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${Utils.getOperatorBadge(o.operateur)}</td>
+        <td style="font-size:0.85rem">${o.produit}</td>
+        <td style="color:var(--orange);font-weight:700">${Utils.formatCurrency(o.total)}</td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+      </tr>
+    `).join('');
+
+    // Charts
+    renderStatusChart();
+    renderOpChart();
+
+    // All panels
+    renderAdminOrders();
+    renderPayments();
+    renderAdminTickets();
+    renderOperators();
+    renderProducts();
+    renderClients();
+    renderPartners();
+    renderStats();
+    renderJournal();
+  }
+
+  function renderStatusChart() {
+    const counts = {};
+    App.orderStatuses.forEach(s => counts[s.label] = DemoData.orders.filter(o => o.status === s.key).length);
+    const labels = Object.keys(counts).filter(l => counts[l] > 0);
+    const data = labels.map(l => counts[l]);
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data, backgroundColor: ['#FF6B00','#FFC107','#17a2b8','#28a745','#dc3545','#6c757d','#0066CC','#00B0FF'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } }
+    });
+  }
+
+  function renderOpChart() {
+    const counts = App.operators.map(op => DemoData.orders.filter(o => o.operateur === op.id).length);
+    new Chart(document.getElementById('opChart'), {
+      type: 'bar',
+      data: {
+        labels: App.operators.map(o => o.name),
+        datasets: [{ label: 'Commandes', data: counts, backgroundColor: ['#FF6B00','#FFC107','#0066CC','#00B0FF'], borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+
+  function renderStats() {
+    // Revenue chart
+    const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+    const fakeRevenue = [12000, 19000, 15000, 22000, 18000, 25000, 21000, 28000, 24000, 30000, 27000, 35000];
+    new Chart(document.getElementById('revenueChart'), {
+      type: 'line',
+      data: { labels: months, datasets: [{ label: 'Revenus (F CFA)', data: fakeRevenue, borderColor: '#FF6B00', backgroundColor: 'rgba(255,107,0,0.08)', tension: 0.4, fill: true, pointBackgroundColor: '#FF6B00' }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+    // Products chart
+    const topProds = App.products.slice(0, 5);
+    new Chart(document.getElementById('productsChart'), {
+      type: 'bar',
+      data: { labels: topProds.map(p => p.name), datasets: [{ label: 'Ventes', data: [8,6,12,4,9], backgroundColor: '#FF6B00', borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
+    });
+    // Service chart
+    new Chart(document.getElementById('serviceChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Internet', 'Appel', 'SMS', 'Mobile Money', 'Transfert'],
+        datasets: [{ label: 'Commandes', data: [12, 8, 3, 5, 7], backgroundColor: ['#FF6B00','#FFC107','#28a745','#17a2b8','#7b1fa2'], borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  function renderAdminOrders() {
+    const filterStatus = document.getElementById('admin-filter-status')?.value || '';
+    const filterOp = document.getElementById('admin-filter-op')?.value || '';
+    const search = document.getElementById('admin-search')?.value?.toLowerCase() || '';
+    let orders = [...DemoData.orders];
+    if (filterStatus) orders = orders.filter(o => o.status === filterStatus);
+    if (filterOp) orders = orders.filter(o => o.operateur === filterOp);
+    if (search) orders = orders.filter(o => o.id.toLowerCase().includes(search) || o.produit.toLowerCase().includes(search) || o.beneficiaire.includes(search));
+    
+    const tbody = document.getElementById('admin-orders-tbody');
+    tbody.innerHTML = orders.reverse().map(o => {
+      const partner = o.partenaireId ? DemoData.partners.find(p => p.id === o.partenaireId) : null;
+      return `<tr>
+        <td><strong>${o.id}</strong></td>
+        <td style="font-size:0.82rem">${o.clientId}</td>
+        <td>${Utils.getOperatorBadge(o.operateur)}</td>
+        <td style="font-size:0.85rem">${o.produit}</td>
+        <td style="font-size:0.85rem">${o.beneficiaire}</td>
+        <td style="color:var(--orange);font-weight:700">${Utils.formatCurrency(o.total)}</td>
+        <td style="font-size:0.82rem">${partner ? partner.prenom + ' ' + partner.nom : '<span style="color:var(--gray)">Non affecté</span>'}</td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+        <td style="font-size:0.8rem;white-space:nowrap">${Utils.formatDateShort(o.createdAt)}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-outline" onclick="openAssignModal('${o.id}')" title="Affecter"><i class="fas fa-user-check"></i></button>
+            <button class="btn btn-sm" style="background:#e8f5e9;color:var(--success);border:none" onclick="validateOrder('${o.id}')" title="Valider"><i class="fas fa-check"></i></button>
+            <button class="btn btn-sm" style="background:#fce4ec;color:var(--danger);border:none" onclick="rejectOrderAdmin('${o.id}')" title="Rejeter"><i class="fas fa-times"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderPayments() {
+    const tbody = document.getElementById('payments-tbody');
+    const orders = DemoData.orders.filter(o => ['paid','done','validating'].includes(o.status));
+    tbody.innerHTML = orders.map(o => `
+      <tr>
+        <td><strong style="color:var(--orange)">${o.id}</strong></td>
+        <td style="font-size:0.82rem">${o.clientId}</td>
+        <td style="font-weight:700">${Utils.formatCurrency(o.total)}</td>
+        <td><span class="badge badge-orange">${Utils.getOperator(o.operateur).name}</span></td>
+        <td style="font-size:0.82rem">${o.paymentRef || '<span style="color:var(--gray)">—</span>'}</td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+        <td>${Utils.formatDateShort(o.updatedAt)}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" style="background:#e8f5e9;color:var(--success);border:none" onclick="validatePayment('${o.id}')"><i class="fas fa-check"></i> Valider</button>
+            <button class="btn btn-sm" style="background:#fce4ec;color:var(--danger);border:none" onclick="rejectPayment('${o.id}')"><i class="fas fa-times"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAdminTickets() {
+    const el = document.getElementById('admin-tickets-list');
+    const statusColors = { ouvert: 'warning', 'en cours': 'info', resolu: 'success', ferme: 'dark' };
+    el.innerHTML = DemoData.tickets.map(t => `
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="font-weight:800;font-size:1rem;margin-bottom:4px">${t.sujet}</div>
+            <div style="font-size:0.85rem;color:var(--gray);margin-bottom:8px">
+              <i class="fas fa-user" style="margin-right:4px"></i>${t.clientId} •
+              <i class="fas fa-tag" style="margin-left:8px;margin-right:4px"></i>${t.categorie} •
+              <i class="fas fa-calendar" style="margin-left:8px;margin-right:4px"></i>${Utils.formatDateShort(t.createdAt)}
+              ${t.orderId ? `• <i class="fas fa-receipt" style="margin-left:8px;margin-right:4px"></i>${t.orderId}` : ''}
+            </div>
+            <p style="font-size:0.9rem;color:var(--dark)">${t.description}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <span class="badge badge-${statusColors[t.status] || 'dark'}" style="text-transform:capitalize">${t.status}</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm btn-outline" onclick="openTicketReply('${t.id}')"><i class="fas fa-reply"></i> Répondre</button>
+              <button class="btn btn-sm" style="background:#e8f5e9;color:var(--success);border:none" onclick="closeTicket('${t.id}')"><i class="fas fa-check"></i> Clôturer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderOperators() {
+    const el = document.getElementById('operators-grid');
+    el.innerHTML = App.operators.map(op => `
+      <div class="card">
+        <div style="text-align:center;padding:12px">
+          <div class="op-btn-logo ${op.gradient}" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;color:white;margin:0 auto 12px;${op.id==='mtn'?'color:#1a1a1a':''}">${op.short}</div>
+          <div style="font-weight:800;font-size:1.1rem">${op.name}</div>
+          <div style="font-size:0.8rem;color:var(--gray);margin:6px 0">${App.products.filter(p => p.opId === op.id).length} produits</div>
+          <span class="badge badge-success">Actif</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="Toast.show('Modifier ${op.name}','info')"><i class="fas fa-edit"></i> Modifier</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderProducts() {
+    const filterOp = document.getElementById('prod-filter-op')?.value || '';
+    const filterFam = document.getElementById('prod-filter-fam')?.value || '';
+    let products = App.products;
+    if (filterOp) products = products.filter(p => p.opId === filterOp);
+    if (filterFam) products = products.filter(p => p.family === filterFam);
+    const tbody = document.getElementById('products-tbody');
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td>${Utils.getOperatorBadge(p.opId)}</td>
+        <td><span class="badge badge-info">${App.productFamilies[p.family]?.label || p.family}</span></td>
+        <td><strong>${p.name}</strong></td>
+        <td style="font-weight:700;color:var(--orange)">${Utils.formatCurrency(p.price)}</td>
+        <td style="color:var(--success);font-weight:700">+${Utils.formatCurrency(p.commission)}</td>
+        <td style="font-size:0.82rem;color:var(--gray)">${p.desc}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-outline" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-sm" style="background:#fce4ec;color:var(--danger);border:none" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderClients() {
+    const tbody = document.getElementById('clients-tbody');
+    tbody.innerHTML = DemoData.clients.map(c => {
+      const orders = DemoData.orders.filter(o => o.clientId === c.id).length;
+      return `<tr>
+        <td><strong>${c.prenom}</strong></td>
+        <td>${c.nom}</td>
+        <td>${c.tel}</td>
+        <td>${c.email}</td>
+        <td><span class="badge badge-orange">${orders}</span></td>
+        <td><span class="badge badge-${c.status === 'actif' ? 'success' : 'danger'}">${c.status}</span></td>
+        <td>${Utils.formatDateShort(c.createdAt)}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-outline" onclick="Toast.show('Profil client ' + '${c.prenom}','info')"><i class="fas fa-eye"></i></button>
+            <button class="btn btn-sm" style="background:#fce4ec;color:var(--danger);border:none" onclick="Toast.show('Bloquer ' + '${c.prenom}','warning')"><i class="fas fa-ban"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderPartners() {
+    const tbody = document.getElementById('partners-tbody');
+    tbody.innerHTML = DemoData.partners.map(p => {
+      const orders = DemoData.orders.filter(o => o.partenaireId === p.id).length;
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar" style="width:32px;height:32px;font-size:0.75rem">${p.prenom[0]+p.nom[0]}</div>
+            <div><strong>${p.prenom} ${p.nom}</strong></div>
+          </div>
+        </td>
+        <td>${p.tel}</td>
+        <td><span class="badge badge-info" style="font-size:0.75rem">${p.type}</span></td>
+        <td>${p.ville || '—'}</td>
+        <td style="color:var(--success);font-weight:700">${Utils.formatCurrency(p.solde)}</td>
+        <td><span class="badge badge-orange">${orders}</span></td>
+        <td><span class="badge badge-${p.status === 'actif' ? 'success' : 'danger'}">${p.status}</span></td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-outline" onclick="Toast.show('Voir partenaire ' + '${p.prenom}','info')"><i class="fas fa-eye"></i></button>
+            <button class="btn btn-sm" style="background:#fce4ec;color:var(--danger);border:none" onclick="Toast.show('Suspendre ' + '${p.prenom}','warning')"><i class="fas fa-pause"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderJournal() {
+    const actions = [
+      { date: '2024-03-13T11:05:00', user: 'Ibrahim Koné', role: 'Client', action: 'Connexion', details: 'Connexion réussie', ip: '41.204.xxx' },
+      { date: '2024-03-13T11:08:00', user: 'Ibrahim Koné', role: 'Client', action: 'Commande', details: 'Création commande CMD003', ip: '41.204.xxx' },
+      { date: '2024-03-13T11:30:00', user: 'Mamadou Diallo', role: 'Partenaire', action: 'Affectation', details: 'Commande CMD004 assignée', ip: '197.x.x.x' },
+      { date: '2024-03-13T12:00:00', user: 'Admin Expert24', role: 'Admin', action: 'Validation', details: 'Paiement CMD002 validé', ip: '10.0.0.1' },
+      { date: '2024-03-13T14:00:00', user: 'Aïssatou Traoré', role: 'Client', action: 'Ticket', details: 'Ticket TKT002 ouvert', ip: '154.x.x.x' }
+    ];
+    const tbody = document.getElementById('journal-tbody');
+    const roleColors = { Client: 'info', Partenaire: 'orange', Admin: 'danger' };
+    tbody.innerHTML = actions.map(a => `
+      <tr>
+        <td style="font-size:0.82rem;white-space:nowrap">${Utils.formatDate(a.date)}</td>
+        <td style="font-weight:600">${a.user}</td>
+        <td><span class="badge badge-${roleColors[a.role] || 'dark'}">${a.role}</span></td>
+        <td><strong>${a.action}</strong></td>
+        <td style="font-size:0.85rem;color:var(--gray)">${a.details}</td>
+        <td style="font-size:0.82rem;font-family:monospace;color:var(--gray)">${a.ip}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Actions
+  function openAssignModal(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    document.getElementById('assign-modal-body').innerHTML = `
+      <div style="padding:12px;background:var(--orange-bg);border-radius:var(--radius-sm);margin-bottom:16px;font-size:0.88rem">
+        <strong>Commande :</strong> ${o.id} — ${o.produit} — ${Utils.getOperator(o.operateur).name}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Choisir un partenaire</label>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${DemoData.partners.map(p => `
+            <button class="payment-method-btn" onclick="assignOrderTo('${orderId}','${p.id}')">
+              <div class="avatar" style="width:38px;height:38px;font-size:0.8rem">${p.prenom[0]+p.nom[0]}</div>
+              <div>
+                <div style="font-weight:700">${p.prenom} ${p.nom}</div>
+                <div style="font-size:0.8rem;color:var(--gray)">${p.type} • ${p.ville}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>`;
+    Modal.open('assign-modal');
+  }
+
+  function assignOrderTo(orderId, partnerId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    const p = DemoData.partners.find(x => x.id === partnerId);
+    if (o) { o.partenaireId = partnerId; o.status = 'assigned'; o.updatedAt = new Date().toISOString(); }
+    Modal.close('assign-modal');
+    Toast.show(`Commande ${orderId} affectée à ${p.prenom} ${p.nom} ✅`, 'success');
+    renderAdminOrders();
+  }
+
+  function validateOrder(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) { o.status = 'done'; o.updatedAt = new Date().toISOString(); }
+    Toast.show('Commande ' + orderId + ' validée ✅', 'success');
+    renderAdminOrders();
+    loadAdminDashboard();
+  }
+  function rejectOrderAdmin(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) { o.status = 'rejected'; o.updatedAt = new Date().toISOString(); }
+    Toast.show('Commande ' + orderId + ' rejetée', 'warning');
+    renderAdminOrders();
+  }
+  function validatePayment(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o && o.status === 'paid') { o.status = 'assigned'; }
+    Toast.show('Paiement validé pour ' + orderId + ' ✅', 'success');
+    renderPayments();
+  }
+  function rejectPayment(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) o.status = 'rejected';
+    Toast.show('Paiement rejeté pour ' + orderId, 'warning');
+    renderPayments();
+  }
+  function openTicketReply(id) {
+    const t = DemoData.tickets.find(x => x.id === id);
+    document.getElementById('ticket-reply-body').innerHTML = `
+      <div style="background:var(--gray-light);padding:14px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:0.88rem">
+        <strong>${t.sujet}</strong><br><span style="color:var(--gray)">${t.description}</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Votre réponse</label>
+        <textarea class="form-control" id="ticket-reply-text" rows="4" placeholder="Rédigez votre réponse..." style="resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" onclick="sendTicketReply('${id}')"><i class="fas fa-paper-plane"></i> Envoyer</button>
+        <button class="btn btn-outline" onclick="closeTicket('${id}')"><i class="fas fa-check"></i> Clôturer</button>
+      </div>`;
+    Modal.open('ticket-reply-modal');
+  }
+  function sendTicketReply(id) {
+    const t = DemoData.tickets.find(x => x.id === id);
+    if (t) t.status = 'en cours';
+    Modal.close('ticket-reply-modal');
+    Toast.show('Réponse envoyée au client ✅', 'success');
+    renderAdminTickets();
+  }
+  function closeTicket(id) {
+    const t = DemoData.tickets.find(x => x.id === id);
+    if (t) t.status = 'ferme';
+    Modal.closeAll();
+    Toast.show('Ticket clôturé', 'success');
+    renderAdminTickets();
+  }
+  function openAddProductModal() { Modal.open('add-product-modal'); }
+  function submitAddProduct(e) {
+    e.preventDefault();
+    const newProd = {
+      id: 'p' + Date.now(),
+      opId: document.getElementById('np-op').value,
+      family: document.getElementById('np-family').value,
+      name: document.getElementById('np-name').value,
+      desc: document.getElementById('np-desc').value,
+      price: parseInt(document.getElementById('np-price').value),
+      commission: parseInt(document.getElementById('np-commission').value)
+    };
+    App.products.push(newProd);
+    Modal.close('add-product-modal');
+    Toast.show('Produit ajouté ✅', 'success');
+    renderProducts();
+    e.target.reset();
+  }
+  function editProduct(id) { Toast.show('Modifier le produit ' + id, 'info'); }
+  function deleteProduct(id) {
+    const idx = App.products.findIndex(p => p.id === id);
+    if (idx !== -1) { App.products.splice(idx, 1); renderProducts(); Toast.show('Produit supprimé', 'success'); }
+  }
+  function openAddPartnerModal() { Modal.open('add-partner-modal'); }
+  function submitAddPartner(e) {
+    e.preventDefault();
+    const p = {
+      id: 'p' + Date.now(),
+      prenom: document.getElementById('pp-prenom').value,
+      nom: document.getElementById('pp-nom').value,
+      tel: document.getElementById('pp-tel').value,
+      email: document.getElementById('pp-email').value,
+      password: document.getElementById('pp-password').value,
+      ville: document.getElementById('pp-ville').value,
+      type: document.getElementById('pp-type').value,
+      role: 'partner',
+      solde: 0, soldeEnAttente: 0,
+      status: 'actif'
+    };
+    DemoData.partners.push(p);
+    Modal.close('add-partner-modal');
+    Toast.show('Partenaire créé ✅', 'success');
+    renderPartners();
+    e.target.reset();
+  }
+
+  function showPanel(id, link) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id)?.classList.add('active');
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    if (link) link.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription — EXPERT.24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+<header class="header">
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">E</div>
+      <span class="logo-text">EXPERT<span>.24</span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-outline btn-sm">Connexion</a>
+    </div>
+  </nav>
+</header>
+
+<main class="auth-page" style="padding-top:100px">
+  <div class="auth-container" style="max-width:520px">
+    <div class="auth-logo">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px">
+        <div class="logo-icon" style="width:52px;height:52px;font-size:1.4rem">E</div>
+        <span class="logo-text" style="font-size:1.8rem;color:white">EXPERT<span>.24</span></span>
+      </div>
+      <p style="color:rgba(255,255,255,0.6);font-size:0.9rem">Créez votre compte gratuitement</p>
+    </div>
+    <div class="auth-card">
+      <h1 class="auth-title">Créer un compte 🚀</h1>
+      <p class="auth-subtitle">Rejoignez EXPERT.24 et accédez à tous nos services</p>
+
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group">
+            <label class="form-label">Prénom *</label>
+            <input type="text" class="form-control" id="reg-prenom" placeholder="Ex: Ibrahim" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" id="reg-nom" placeholder="Ex: Koné" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Numéro de téléphone *</label>
+          <div class="input-group">
+            <i class="fas fa-phone input-icon"></i>
+            <input type="tel" class="form-control" id="reg-tel" placeholder="+225 07 XX XX XX XX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Adresse email *</label>
+          <div class="input-group">
+            <i class="fas fa-envelope input-icon"></i>
+            <input type="email" class="form-control" id="reg-email" placeholder="votre@email.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe *</label>
+          <div class="input-group" style="position:relative">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" class="form-control" id="reg-password" placeholder="Minimum 6 caractères" required minlength="6">
+            <button type="button" onclick="togglePwd()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--gray);background:none;border:none;cursor:pointer">
+              <i class="fas fa-eye" id="reg-eye"></i>
+            </button>
+          </div>
+          <!-- Strength indicator -->
+          <div style="margin-top:6px">
+            <div class="progress">
+              <div class="progress-bar" id="pwd-strength" style="width:0%;background:var(--danger)"></div>
+            </div>
+            <div id="pwd-strength-label" style="font-size:0.75rem;color:var(--gray);margin-top:2px"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirmer le mot de passe *</label>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" class="form-control" id="reg-confirm" placeholder="Répétez le mot de passe" required>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:24px;padding:14px;background:var(--gray-light);border-radius:var(--radius-sm)">
+          <input type="checkbox" id="cgu" style="width:16px;height:16px;accent-color:var(--orange);margin-top:2px;flex-shrink:0" required>
+          <label for="cgu" style="font-size:0.88rem;cursor:pointer;line-height:1.5">
+            J'accepte les <a href="#" style="color:var(--orange);font-weight:600">Conditions Générales d'Utilisation</a> et la <a href="#" style="color:var(--orange);font-weight:600">Politique de Confidentialité</a>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="reg-btn">
+          <i class="fas fa-user-plus"></i> Créer mon compte
+        </button>
+      </form>
+      <div class="auth-footer">
+        Déjà inscrit ? <a href="login.html">Se connecter</a>
+      </div>
+      <div style="margin-top:16px;text-align:center">
+        <a href="index.html" style="font-size:0.85rem;color:var(--gray)"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  function togglePwd() {
+    const i = document.getElementById('reg-password');
+    const e = document.getElementById('reg-eye');
+    if (i.type === 'password') { i.type = 'text'; e.className = 'fas fa-eye-slash'; }
+    else { i.type = 'password'; e.className = 'fas fa-eye'; }
+  }
+
+  document.getElementById('reg-password').addEventListener('input', function() {
+    const val = this.value;
+    const bar = document.getElementById('pwd-strength');
+    const label = document.getElementById('pwd-strength-label');
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { pct: 0, color: '', text: '' },
+      { pct: 25, color: 'var(--danger)', text: '🔴 Trop faible' },
+      { pct: 50, color: 'var(--warning)', text: '🟡 Moyen' },
+      { pct: 75, color: 'var(--orange)', text: '🟠 Bon' },
+      { pct: 100, color: 'var(--success)', text: '🟢 Excellent' }
+    ];
+    const level = levels[score] || levels[0];
+    bar.style.width = level.pct + '%';
+    bar.style.background = level.color;
+    label.textContent = level.text;
+  });
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const prenom = document.getElementById('reg-prenom').value.trim();
+    const nom = document.getElementById('reg-nom').value.trim();
+    const tel = document.getElementById('reg-tel').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+
+    if (password !== confirm) {
+      Toast.show('Les mots de passe ne correspondent pas', 'error'); return;
+    }
+    const btn = document.getElementById('reg-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2px;vertical-align:middle"></span> Création...';
+
+    setTimeout(() => {
+      const result = Auth.register({ prenom, nom, tel, email, password });
+      if (result.success) {
+        Toast.show('Compte créé ! Bienvenue chez EXPERT.24 🎉', 'success');
+        setTimeout(() => window.location.href = 'client.html', 1200);
+      } else {
+        Toast.show(result.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-user-plus"></i> Créer mon compte';
+      }
+    }, 800);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfert d'Argent — EXPERT.24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .step-section{display:none;animation:fadeUp .4s ease}
+    .step-section.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .route-card{background:var(--white);border:2px solid var(--gray-border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:14px}
+    .route-card:hover,.route-card.selected{border-color:var(--orange);background:var(--orange-bg)}
+    .route-arrow{font-size:1.3rem;color:var(--orange)}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+
+<header class="header">
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">E</div>
+      <span class="logo-text">EXPERT<span>.24</span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="commander.html" class="btn btn-outline btn-sm"><i class="fas fa-shopping-cart"></i> Commander</a>
+      <a href="login.html" id="btn-nav-login" class="btn btn-primary btn-sm">Connexion</a>
+      <div id="nav-user" style="display:none;align-items:center;gap:8px;cursor:pointer" onclick="window.location.href='client.html'">
+        <div class="avatar" style="width:34px;height:34px;font-size:0.8rem">?</div>
+        <span class="nav-user-name" style="font-size:0.85rem;font-weight:700"></span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main style="padding-top:90px;background:var(--gray-light);min-height:100vh">
+  <div class="container" style="padding-top:32px;padding-bottom:60px">
+
+    <div style="text-align:center;margin-bottom:40px">
+      <span class="section-label">Transfert d'argent</span>
+      <h1 class="section-title">Transférez entre <span>opérateurs</span></h1>
+      <p style="color:var(--gray);font-size:0.95rem">Envoyez de l'argent facilement d'un opérateur à un autre</p>
+    </div>
+
+    <div style="max-width:720px;margin:0 auto">
+      <!-- Step indicators -->
+      <div class="steps" style="margin-bottom:32px">
+        <div class="step active" id="ts-ind-1"><div class="step-num">1</div><div class="step-label">Réseau source</div></div>
+        <div class="step" id="ts-ind-2"><div class="step-num">2</div><div class="step-label">Destination</div></div>
+        <div class="step" id="ts-ind-3"><div class="step-num">3</div><div class="step-label">Détails</div></div>
+        <div class="step" id="ts-ind-4"><div class="step-num">4</div><div class="step-label">Paiement</div></div>
+      </div>
+
+      <!-- STEP 1: Source -->
+      <div class="card step-section active" id="ts-1">
+        <h3 style="font-weight:800;margin-bottom:6px;font-size:1.1rem"><span style="color:var(--orange)">1.</span> Réseau d'envoi</h3>
+        <p style="color:var(--gray);font-size:0.88rem;margin-bottom:20px">Depuis quel opérateur envoyez-vous l'argent ?</p>
+        <div class="operator-selector" id="transfert-from" style="grid-template-columns:repeat(4,1fr)"></div>
+      </div>
+
+      <!-- STEP 2: Destination -->
+      <div class="card step-section" id="ts-2">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+          <button onclick="goTStep(1)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i></button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">2.</span> Réseau de réception</h3>
+        </div>
+        <p style="color:var(--gray);font-size:0.88rem;margin-bottom:20px">Vers quel opérateur envoyer l'argent ?</p>
+        <div class="operator-selector" id="transfert-to" style="grid-template-columns:repeat(4,1fr)"></div>
+        <!-- Routes rapides -->
+        <div id="routes-rapides" style="display:none;margin-top:24px">
+          <h4 style="font-size:0.85rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">Routes disponibles</h4>
+          <div id="routes-list" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Détails -->
+      <div class="card step-section" id="ts-3">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+          <button onclick="goTStep(2)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i></button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">3.</span> Informations du transfert</h3>
+        </div>
+
+        <!-- Route sélectionnée -->
+        <div id="route-display" style="background:var(--orange-bg);border:2px solid var(--orange);border-radius:var(--radius);padding:16px;margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:16px">
+          <div id="route-from-badge" style="font-weight:800"></div>
+          <i class="fas fa-long-arrow-alt-right" style="font-size:1.5rem;color:var(--orange)"></i>
+          <div id="route-to-badge" style="font-weight:800"></div>
+        </div>
+
+        <div class="grid-2" style="gap:16px">
+          <div class="form-group">
+            <label class="form-label">Numéro bénéficiaire *</label>
+            <div class="input-group">
+              <i class="fas fa-mobile-alt input-icon"></i>
+              <input type="tel" class="form-control" id="transfert-beneficiaire" placeholder="Ex: 07 XX XX XX XX">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Montant à envoyer (F CFA) *</label>
+            <div class="input-group">
+              <i class="fas fa-coins input-icon"></i>
+              <input type="number" class="form-control" id="transfert-montant" placeholder="Ex: 5000" min="500" step="100" oninput="updateTransfertSummary()">
+            </div>
+            <div class="input-hint">Montant minimum : 500 F CFA</div>
+          </div>
+        </div>
+
+        <!-- Résumé -->
+        <div style="margin-top:16px">
+          <h4 style="font-weight:700;font-size:0.9rem;margin-bottom:12px;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px">Récapitulatif</h4>
+          <div class="order-summary" id="transfert-summary">
+            <p style="color:var(--gray);text-align:center;padding:12px">Entrez le montant pour voir le résumé</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="proceedTransfertPayment()" style="margin-top:16px">
+          <i class="fas fa-credit-card"></i> Procéder au paiement
+        </button>
+      </div>
+
+      <!-- STEP 4: Paiement -->
+      <div class="card step-section" id="ts-4">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button onclick="goTStep(3)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i></button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">4.</span> Paiement</h3>
+        </div>
+        <div id="transfert-payment-content"></div>
+      </div>
+
+      <!-- Info box -->
+      <div class="card" style="margin-top:24px;border:2px solid var(--orange-bg);background:var(--orange-bg)">
+        <h4 style="font-weight:700;margin-bottom:12px;color:var(--orange)"><i class="fas fa-info-circle"></i> Comment fonctionne le transfert ?</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <div style="font-weight:700;font-size:0.85rem;margin-bottom:4px">⏱ Délai d'exécution</div>
+            <div style="font-size:0.82rem;color:var(--gray)">15 à 30 minutes après validation du paiement</div>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.85rem;margin-bottom:4px">💰 Frais de service</div>
+            <div style="font-size:0.82rem;color:var(--gray)">2% à 3% selon les opérateurs</div>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.85rem;margin-bottom:4px">🔒 Sécurité</div>
+            <div style="font-size:0.82rem;color:var(--gray)">Remboursement en cas d'échec</div>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.85rem;margin-bottom:4px">📞 Support</div>
+            <div style="font-size:0.82rem;color:var(--gray)">Assistance 7j/7 via WhatsApp</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-credit-card" style="color:var(--orange);margin-right:8px"></i>Paiement</h3>
+      <button class="modal-close" onclick="Modal.close('payment-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="payment-modal-body"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.init();
+    Nav.updateAuthUI();
+    initTransfertPage();
+  });
+
+  function goTStep(n) {
+    document.querySelectorAll('.step-section').forEach((s, i) => s.classList.toggle('active', i + 1 === n));
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('ts-ind-' + i);
+      if (!el) continue;
+      el.classList.remove('active', 'completed');
+      if (i < n) el.classList.add('completed');
+      else if (i === n) el.classList.add('active');
+    }
+    window.scrollTo({ top: 100, behavior: 'smooth' });
+  }
+
+  function initTransfertPage() {
+    const fc = document.getElementById('transfert-from');
+    fc.innerHTML = App.operators.map(op => `
+      <button class="op-btn" data-op="${op.id}" onclick="selectFromOp('${op.id}')">
+        <div class="op-btn-logo ${op.gradient}" style="${op.id==='mtn'?'color:#1a1a1a':''}">${op.short}</div>
+        <span class="op-btn-name">${op.name}</span>
+      </button>
+    `).join('');
+  }
+
+  function selectFromOp(opId) {
+    TransfertModule.fromOp = opId;
+    document.querySelectorAll('#transfert-from .op-btn').forEach(b => b.classList.toggle('selected', b.dataset.op === opId));
+    const routes = App.transfertRoutes.filter(r => r.from === opId);
+    const toIds = routes.map(r => r.to);
+    const tc = document.getElementById('transfert-to');
+    tc.innerHTML = App.operators.filter(op => toIds.includes(op.id)).map(op => `
+      <button class="op-btn" data-op="${op.id}" onclick="selectToOp('${op.id}')">
+        <div class="op-btn-logo ${op.gradient}" style="${op.id==='mtn'?'color:#1a1a1a':''}">${op.short}</div>
+        <span class="op-btn-name">${op.name}</span>
+      </button>
+    `).join('');
+    goTStep(2);
+  }
+
+  function selectToOp(opId) {
+    TransfertModule.toOp = opId;
+    document.querySelectorAll('#transfert-to .op-btn').forEach(b => b.classList.toggle('selected', b.dataset.op === opId));
+    const fromOp = Utils.getOperator(TransfertModule.fromOp);
+    const toOp = Utils.getOperator(opId);
+    document.getElementById('route-from-badge').innerHTML = `
+      <div style="text-align:center">
+        <div class="op-btn-logo ${fromOp.gradient}" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:white;margin:0 auto 6px;${fromOp.id==='mtn'?'color:#1a1a1a':''}">${fromOp.short}</div>
+        <div style="font-weight:700">${fromOp.name}</div>
+      </div>`;
+    document.getElementById('route-to-badge').innerHTML = `
+      <div style="text-align:center">
+        <div class="op-btn-logo ${toOp.gradient}" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:white;margin:0 auto 6px;${toOp.id==='mtn'?'color:#1a1a1a':''}">${toOp.short}</div>
+        <div style="font-weight:700">${toOp.name}</div>
+      </div>`;
+    goTStep(3);
+  }
+
+  function updateTransfertSummary() {
+    const amount = parseInt(document.getElementById('transfert-montant')?.value) || 0;
+    const route = TransfertModule.fromOp && TransfertModule.toOp
+      ? App.transfertRoutes.find(r => r.from === TransfertModule.fromOp && r.to === TransfertModule.toOp)
+      : null;
+    const fees = Utils.calcFees(amount, route?.feesPct || 3);
+    const total = amount + fees;
+    const fromOp = Utils.getOperator(TransfertModule.fromOp);
+    const toOp = Utils.getOperator(TransfertModule.toOp);
+    document.getElementById('transfert-summary').innerHTML = `
+      <div class="order-summary-row"><span>De</span><span>${fromOp.name}</span></div>
+      <div class="order-summary-row"><span>Vers</span><span>${toOp.name}</span></div>
+      <div class="order-summary-row"><span>Montant envoyé</span><span>${Utils.formatCurrency(amount)}</span></div>
+      <div class="order-summary-row"><span>Frais (${route?.feesPct || 3}%)</span><span>+ ${Utils.formatCurrency(fees)}</span></div>
+      <div class="order-summary-row"><span>Total à payer</span><span>${Utils.formatCurrency(total)}</span></div>
+    `;
+  }
+
+  function proceedTransfertPayment() {
+    if (!Auth.isLoggedIn()) {
+      Toast.show('Connectez-vous pour effectuer un transfert', 'warning');
+      setTimeout(() => window.location.href = 'login.html', 1500);
+      return;
+    }
+    const benef = document.getElementById('transfert-beneficiaire').value.trim();
+    const montant = parseInt(document.getElementById('transfert-montant').value);
+    if (!TransfertModule.fromOp || !TransfertModule.toOp) { Toast.show('Sélectionnez les opérateurs', 'warning'); return; }
+    if (!benef) { Toast.show('Entrez le numéro bénéficiaire', 'warning'); return; }
+    if (!montant || montant < 500) { Toast.show('Montant minimum : 500 F CFA', 'warning'); return; }
+
+    const route = App.transfertRoutes.find(r => r.from === TransfertModule.fromOp && r.to === TransfertModule.toOp);
+    const fees = Utils.calcFees(montant, route?.feesPct || 3);
+    const total = montant + fees;
+    const fromOp = Utils.getOperator(TransfertModule.fromOp);
+    const toOp = Utils.getOperator(TransfertModule.toOp);
+
+    const order = {
+      id: 'TRF' + Date.now().toString().slice(-6),
+      clientId: App.currentUser.id,
+      operateur: TransfertModule.fromOp,
+      famille: 'transfert',
+      produit: `Transfert ${fromOp.name} → ${toOp.name}`,
+      beneficiaire: benef,
+      montant, frais: fees, total,
+      transfertTo: TransfertModule.toOp,
+      status: 'pending',
+      partenaireId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    DemoData.orders.push(order);
+
+    // Build payment step
+    const pn = App.paymentNumbers[TransfertModule.fromOp];
+    let payContent = '';
+    if (TransfertModule.fromOp === 'wave') {
+      const url = `https://pay.wave.com/m/M_ci_ad84GArpQgZm/c/ci/?amount=${total}`;
+      payContent = `<a href="${url}" target="_blank" class="btn btn-primary btn-lg btn-block"><i class="fas fa-external-link-alt"></i> Payer avec Wave</a>`;
+    } else {
+      payContent = `
+        <div style="text-align:center;padding:20px;background:var(--orange-bg);border:2px dashed var(--orange);border-radius:var(--radius);margin-bottom:16px">
+          <div style="font-size:0.82rem;color:var(--gray)">Numéro de paiement</div>
+          <div style="font-size:1.8rem;font-weight:900;color:var(--orange)">${pn?.number || '-'}</div>
+          <div style="font-size:1.2rem;font-weight:700;margin-top:4px">Total : ${Utils.formatCurrency(total)}</div>
+          <div style="font-size:0.82rem;color:var(--gray);margin-top:4px">Réf : ${order.id}</div>
+        </div>`;
+    }
+
+    document.getElementById('transfert-payment-content').innerHTML = `
+      <div style="background:linear-gradient(135deg,var(--orange),var(--orange-dark));border-radius:var(--radius);padding:16px;color:white;margin-bottom:20px;display:flex;align-items:center;gap:14px">
+        <i class="fas fa-exchange-alt" style="font-size:2rem"></i>
+        <div>
+          <div style="font-size:0.8rem;opacity:0.85">Transfert créé : ${order.id}</div>
+          <div style="font-weight:800;font-size:1rem">${fromOp.name} → ${toOp.name}</div>
+          <div style="font-weight:700">${Utils.formatCurrency(montant)} + ${Utils.formatCurrency(fees)} = ${Utils.formatCurrency(total)}</div>
+        </div>
+      </div>
+      ${payContent}
+      <div style="padding:20px;background:var(--gray-light);border-radius:var(--radius);margin-top:16px">
+        <div class="form-group">
+          <label class="form-label">Référence de transaction *</label>
+          <input class="form-control" id="trf-pay-ref" placeholder="Ex: TXN12345678" style="background:white">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capture d'écran <span style="color:var(--gray);font-weight:400">(optionnel)</span></label>
+          <input type="file" class="form-control" accept=".jpg,.jpeg,.png,.pdf" style="background:white">
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="confirmTrfPayment('${order.id}')">
+          <i class="fas fa-paper-plane"></i> Confirmer le paiement
+        </button>
+      </div>`;
+    goTStep(4);
+  }
+
+  function confirmTrfPayment(orderId) {
+    const ref = document.getElementById('trf-pay-ref')?.value;
+    if (!ref) { Toast.show('Entrez la référence de transaction', 'warning'); return; }
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (o) { o.paymentRef = ref; o.status = 'paid'; o.updatedAt = new Date().toISOString(); }
+    document.getElementById('transfert-payment-content').innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <div style="width:80px;height:80px;background:#e8f5e9;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--success)">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:12px">Transfert soumis !</h3>
+        <p style="color:var(--gray);margin-bottom:24px">Votre transfert <strong style="color:var(--orange)">${orderId}</strong> sera exécuté après vérification du paiement.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="client.html" class="btn btn-primary"><i class="fas fa-th-large"></i> Mon espace</a>
+          <a href="transfert.html" class="btn btn-outline"><i class="fas fa-plus"></i> Nouveau transfert</a>
+        </div>
+      </div>`;
+    Toast.show('Transfert confirmé ! 🎉', 'success', 5000);
+  }
+</script>
+</body>
+</html>

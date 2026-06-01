@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commander — EXPERT.24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .step-section { display:none; animation: fadeUp 0.4s ease; }
+    .step-section.active { display:block; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+    .family-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px; }
+    @media(max-width:600px){.family-grid{grid-template-columns:repeat(2,1fr);}}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+
+<header class="header">
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">E</div>
+      <span class="logo-text">EXPERT<span>.24</span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-outline btn-sm"><i class="fas fa-home"></i> Accueil</a>
+      <a href="login.html" id="btn-nav-login" class="btn btn-primary btn-sm">Connexion</a>
+      <div id="nav-user" style="display:none;align-items:center;gap:8px;cursor:pointer" onclick="window.location.href='client.html'">
+        <div class="avatar" style="width:34px;height:34px;font-size:0.8rem">?</div>
+        <span class="nav-user-name" style="font-size:0.85rem;font-weight:700"></span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main style="padding-top:90px;background:var(--gray-light);min-height:100vh">
+  <div class="container" style="padding-top:32px;padding-bottom:60px">
+
+    <!-- Page title -->
+    <div style="text-align:center;margin-bottom:40px">
+      <span class="section-label">Passer une commande</span>
+      <h1 class="section-title">Choisissez votre <span>service</span></h1>
+      <p style="color:var(--gray);font-size:0.95rem">Sélectionnez l'opérateur, le produit et le numéro bénéficiaire</p>
+    </div>
+
+    <div style="max-width:800px;margin:0 auto">
+      <!-- Steps indicator -->
+      <div class="steps" style="margin-bottom:32px" id="order-steps">
+        <div class="step active" id="step-ind-1">
+          <div class="step-num">1</div>
+          <div class="step-label">Opérateur</div>
+        </div>
+        <div class="step" id="step-ind-2">
+          <div class="step-num">2</div>
+          <div class="step-label">Service</div>
+        </div>
+        <div class="step" id="step-ind-3">
+          <div class="step-num">3</div>
+          <div class="step-label">Produit</div>
+        </div>
+        <div class="step" id="step-ind-4">
+          <div class="step-num">4</div>
+          <div class="step-label">Bénéficiaire</div>
+        </div>
+        <div class="step" id="step-ind-5">
+          <div class="step-num">5</div>
+          <div class="step-label">Paiement</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Opérateur -->
+      <div class="card step-section active" id="step-1">
+        <h3 style="font-weight:800;margin-bottom:20px;font-size:1.1rem"><span style="color:var(--orange)">1.</span> Choisissez l'opérateur</h3>
+        <div class="operator-selector" id="op-selector"></div>
+        <div id="op-hint" style="font-size:0.85rem;color:var(--gray);text-align:center;margin-top:8px">
+          <i class="fas fa-info-circle" style="color:var(--orange)"></i> Sélectionnez l'opérateur du bénéficiaire
+        </div>
+      </div>
+
+      <!-- STEP 2: Famille / Service -->
+      <div class="card step-section" id="step-2">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button onclick="goStep(1)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i> Retour</button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">2.</span> Type de service</h3>
+        </div>
+        <div class="family-grid" id="family-selector"></div>
+      </div>
+
+      <!-- STEP 3: Produit -->
+      <div class="card step-section" id="step-3">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button onclick="goStep(2)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i> Retour</button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">3.</span> Choisissez le produit</h3>
+        </div>
+        <div class="product-grid" id="product-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+      </div>
+
+      <!-- STEP 4: Bénéficiaire -->
+      <div class="card step-section" id="step-4">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button onclick="goStep(3)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i> Retour</button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">4.</span> Numéro bénéficiaire</h3>
+        </div>
+        <div style="max-width:440px">
+          <div class="form-group">
+            <label class="form-label">Numéro du bénéficiaire *</label>
+            <div class="input-group">
+              <i class="fas fa-mobile-alt input-icon"></i>
+              <input type="tel" class="form-control" id="input-beneficiaire" placeholder="Ex: 07 XX XX XX XX" oninput="updateSummaryFromStep4()">
+            </div>
+            <div class="input-hint">Entrez le numéro qui recevra le service</div>
+          </div>
+        </div>
+        <!-- Récapitulatif -->
+        <div style="margin-top:20px">
+          <h4 style="font-weight:700;font-size:0.9rem;margin-bottom:12px;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px">Récapitulatif</h4>
+          <div class="order-summary" id="order-summary">
+            <p style="color:var(--gray);text-align:center;padding:12px">Sélectionnez un produit pour voir le récapitulatif</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="btn-proceed-pay" onclick="proceedToPayment()" style="margin-top:16px">
+          <i class="fas fa-credit-card"></i> Procéder au paiement
+        </button>
+      </div>
+
+      <!-- STEP 5: Paiement -->
+      <div class="card step-section" id="step-5">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button onclick="goStep(4)" style="color:var(--orange);background:var(--orange-bg);border:none;border-radius:var(--radius-sm);padding:8px 14px;font-weight:600;cursor:pointer"><i class="fas fa-arrow-left"></i> Retour</button>
+          <h3 style="font-weight:800;font-size:1.1rem"><span style="color:var(--orange)">5.</span> Paiement</h3>
+        </div>
+        <div id="payment-step-content"></div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Modal paiement -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-credit-card" style="color:var(--orange);margin-right:8px"></i>Finaliser le paiement</h3>
+      <button class="modal-close" onclick="Modal.close('payment-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="payment-modal-body"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  let currentStep = 1;
+
+  function goStep(n) {
+    document.querySelectorAll('.step-section').forEach((s, i) => {
+      s.classList.toggle('active', i + 1 === n);
+    });
+    // Update step indicators
+    for (let i = 1; i <= 5; i++) {
+      const el = document.getElementById('step-ind-' + i);
+      if (!el) continue;
+      el.classList.remove('active', 'completed');
+      if (i < n) el.classList.add('completed');
+      else if (i === n) el.classList.add('active');
+    }
+    currentStep = n;
+    window.scrollTo({ top: 100, behavior: 'smooth' });
+  }
+
+  // Override OrderModule methods to use step navigation
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.init();
+    Nav.updateAuthUI();
+
+    // Check URL params
+    const params = new URLSearchParams(window.location.search);
+    const serviceParam = params.get('service');
+    const opParam = params.get('op');
+
+    // Init operator selector
+    const opContainer = document.getElementById('op-selector');
+    opContainer.innerHTML = App.operators.map(op => `
+      <button class="op-btn" data-op="${op.id}" onclick="selectOp('${op.id}')">
+        <div class="op-btn-logo ${op.gradient}" style="${op.id==='mtn'?'color:#1a1a1a':''}">${op.short}</div>
+        <span class="op-btn-name">${op.name}</span>
+      </button>
+    `).join('');
+
+    if (opParam) { setTimeout(() => selectOp(opParam), 100); }
+  });
+
+  function selectOp(opId) {
+    OrderModule.selection.opId = opId;
+    document.querySelectorAll('#op-selector .op-btn').forEach(b => b.classList.toggle('selected', b.dataset.op === opId));
+    // Build family selector
+    const families = [...new Set(App.products.filter(p => p.opId === opId).map(p => p.family))];
+    const fc = document.getElementById('family-selector');
+    fc.innerHTML = families.map(f => {
+      const fm = App.productFamilies[f];
+      return `<button class="op-btn" data-fam="${f}" onclick="selectFamily('${f}')">
+        <i class="fas ${fm.icon}" style="font-size:1.6rem;color:var(--orange)"></i>
+        <span class="op-btn-name">${fm.label}</span>
+      </button>`;
+    }).join('');
+    goStep(2);
+  }
+
+  function selectFamily(family) {
+    OrderModule.selection.family = family;
+    document.querySelectorAll('#family-selector .op-btn').forEach(b => b.classList.toggle('selected', b.dataset.fam === family));
+    const products = App.products.filter(p => p.opId === OrderModule.selection.opId && p.family === family);
+    const gc = document.getElementById('product-grid');
+    gc.innerHTML = products.map(p => `
+      <button class="product-btn" data-pid="${p.id}" onclick="selectProduct('${p.id}')">
+        <div class="product-btn-name">${p.name}</div>
+        <div class="product-btn-price">${Utils.formatCurrency(p.price)}</div>
+        <div class="product-btn-desc">${p.desc}</div>
+      </button>
+    `).join('');
+    goStep(3);
+  }
+
+  function selectProduct(pid) {
+    const product = App.products.find(p => p.id === pid);
+    if (!product) return;
+    OrderModule.selection.product = product;
+    document.querySelectorAll('#product-grid .product-btn').forEach(b => b.classList.toggle('selected', b.dataset.pid === pid));
+    OrderModule.updateSummary();
+    goStep(4);
+  }
+
+  function updateSummaryFromStep4() {
+    OrderModule.updateSummary();
+  }
+
+  function proceedToPayment() {
+    const benef = document.getElementById('input-beneficiaire').value.trim();
+    const s = OrderModule.selection;
+    if (!s.opId || !s.product) { Toast.show('Veuillez sélectionner un produit', 'warning'); return; }
+    if (!benef) { Toast.show('Veuillez entrer le numéro du bénéficiaire', 'warning'); return; }
+    if (!Auth.isLoggedIn()) {
+      Toast.show('Connectez-vous pour passer une commande', 'warning');
+      setTimeout(() => window.location.href = 'login.html', 1500);
+      return;
+    }
+
+    const fees = Utils.calcFees(s.product.price, 3);
+    const total = s.product.price + fees;
+    const newOrder = {
+      id: 'CMD' + Date.now().toString().slice(-6),
+      clientId: App.currentUser.id,
+      operateur: s.opId,
+      famille: s.product.family,
+      produit: s.product.name,
+      beneficiaire: benef,
+      montant: s.product.price,
+      frais: fees,
+      total,
+      status: 'pending',
+      partenaireId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    DemoData.orders.push(newOrder);
+    App.cart = newOrder;
+    buildPaymentStep(newOrder);
+    goStep(5);
+  }
+
+  function buildPaymentStep(order) {
+    const op = Utils.getOperator(order.operateur);
+    const container = document.getElementById('payment-step-content');
+    
+    // Payment methods
+    let paymentMethods = '';
+    if (order.operateur === 'wave') {
+      const waveUrl = `https://pay.wave.com/m/M_ci_ad84GArpQgZm/c/ci/?amount=${order.total}`;
+      paymentMethods = `
+        <div class="payment-method-btn selected" style="border-color:var(--orange);background:var(--orange-bg)">
+          <div class="payment-method-icon" style="font-size:1.8rem">🌊</div>
+          <div>
+            <div class="payment-method-name">Wave Pay</div>
+            <div class="payment-method-desc">Paiement direct via Wave</div>
+          </div>
+        </div>
+        <a href="${waveUrl}" target="_blank" class="btn btn-primary btn-lg btn-block" style="margin-top:16px">
+          <i class="fas fa-external-link-alt"></i> Payer maintenant avec Wave
+        </a>`;
+    } else {
+      const pn = App.paymentNumbers[order.operateur];
+      paymentMethods = `
+        <div class="payment-method-btn selected" style="border-color:var(--orange);background:var(--orange-bg)">
+          <div style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:white" class="${op.gradient}">${op.short}</div>
+          <div>
+            <div class="payment-method-name">${pn?.label || op.name + ' Money'}</div>
+            <div class="payment-method-desc">Envoi manuel au numéro ci-dessous</div>
+          </div>
+        </div>
+        <div style="text-align:center;padding:24px;background:var(--orange-bg);border-radius:var(--radius);margin-top:16px;border:2px dashed var(--orange)">
+          <div style="font-size:0.85rem;color:var(--gray);margin-bottom:8px">Numéro de paiement</div>
+          <div style="font-size:2rem;font-weight:900;color:var(--orange);letter-spacing:2px">${pn?.number || '-'}</div>
+          <div style="font-size:1.4rem;font-weight:800;margin-top:8px">Montant : <span style="color:var(--orange)">${Utils.formatCurrency(order.total)}</span></div>
+          <div style="font-size:0.82rem;color:var(--gray);margin-top:8px">Référence : <strong>${order.id}</strong></div>
+        </div>`;
+    }
+
+    container.innerHTML = `
+      <div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,var(--orange),var(--orange-dark));border-radius:var(--radius);color:white;margin-bottom:24px">
+        <i class="fas fa-receipt" style="font-size:2rem"></i>
+        <div>
+          <div style="font-size:0.82rem;opacity:0.85">Commande créée</div>
+          <div style="font-size:1.4rem;font-weight:900">${order.id}</div>
+          <div style="font-size:1rem;font-weight:700">Total : ${Utils.formatCurrency(order.total)}</div>
+        </div>
+      </div>
+
+      <h4 style="font-weight:700;margin-bottom:14px">Mode de paiement</h4>
+      <div class="payment-methods">${paymentMethods}</div>
+
+      <div style="margin-top:24px;padding:20px;background:var(--gray-light);border-radius:var(--radius)">
+        <h4 style="font-weight:700;margin-bottom:16px"><i class="fas fa-check-circle" style="color:var(--orange);margin-right:8px"></i>Confirmer le paiement</h4>
+        <div class="form-group">
+          <label class="form-label">Référence de transaction</label>
+          <input class="form-control" id="pay-ref" placeholder="Ex: TXN12345678" style="background:white">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capture d'écran du paiement <span style="color:var(--gray);font-weight:400">(optionnel)</span></label>
+          <input type="file" class="form-control" id="pay-screenshot" accept=".jpg,.jpeg,.png,.pdf" style="background:white">
+          <div class="input-hint">Formats acceptés : JPG, PNG, PDF (max 5 Mo)</div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="confirmOrderPayment('${order.id}')">
+          <i class="fas fa-paper-plane"></i> Confirmer et envoyer
+        </button>
+      </div>
+    `;
+  }
+
+  function confirmOrderPayment(orderId) {
+    const ref = document.getElementById('pay-ref')?.value;
+    const order = DemoData.orders.find(o => o.id === orderId);
+    if (!ref) { Toast.show('Veuillez entrer la référence de transaction', 'warning'); return; }
+    if (order) {
+      order.paymentRef = ref;
+      order.status = 'paid';
+      order.updatedAt = new Date().toISOString();
+    }
+    // Show success
+    document.getElementById('payment-step-content').innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <div style="width:80px;height:80px;background:#e8f5e9;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:var(--success)">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <h3 style="font-size:1.5rem;font-weight:800;margin-bottom:12px">Paiement soumis !</h3>
+        <p style="color:var(--gray);margin-bottom:8px">Votre commande <strong style="color:var(--orange)">${orderId}</strong> est en cours de traitement.</p>
+        <p style="color:var(--gray);font-size:0.9rem;margin-bottom:28px">Notre équipe vérifiera votre paiement et exécutera la commande sous peu.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="client.html" class="btn btn-primary"><i class="fas fa-th-large"></i> Mon espace</a>
+          <a href="commander.html" class="btn btn-outline"><i class="fas fa-plus"></i> Nouvelle commande</a>
+        </div>
+      </div>
+    `;
+    Toast.show('Commande confirmée ! Merci 🎉', 'success', 5000);
+  }
+</script>
+</body>
+</html>

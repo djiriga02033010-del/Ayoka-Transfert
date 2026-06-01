@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Espace Client — EXPERT.24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .notif-dot { width:8px;height:8px;background:var(--orange);border-radius:50%;flex-shrink:0; }
+    .notif-item { display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--radius-sm);border:1px solid var(--gray-border);margin-bottom:8px;transition:var(--transition); }
+    .notif-item:hover { background:var(--orange-bg); }
+    .notif-item.unread { background:var(--orange-bg);border-color:rgba(255,107,0,0.2); }
+    .order-row { cursor:pointer; }
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">E</div>
+      <span class="logo-text">EXPERT<span>.24</span></span>
+    </a>
+    <div class="nav-actions" style="gap:16px">
+      <!-- Notifications -->
+      <div style="position:relative;cursor:pointer" onclick="openNotifPanel()">
+        <i class="fas fa-bell" style="font-size:1.2rem;color:var(--gray)"></i>
+        <span id="notif-badge" style="position:absolute;top:-6px;right:-6px;background:var(--orange);color:white;font-size:0.65rem;font-weight:700;padding:1px 5px;border-radius:10px">2</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <div class="avatar" id="header-avatar">?</div>
+        <div>
+          <div id="header-name" style="font-weight:700;font-size:0.88rem">Chargement...</div>
+          <div style="font-size:0.75rem;color:var(--orange)">Client</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="Auth.logout()">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Principal</div>
+        <a class="sidebar-link active" data-target="dashboard" onclick="showPanel('dashboard',this)">
+          <i class="fas fa-th-large"></i><span>Tableau de bord</span>
+        </a>
+        <a class="sidebar-link" data-target="commander" onclick="window.location.href='commander.html'">
+          <i class="fas fa-shopping-cart"></i><span>Commander</span>
+        </a>
+        <a class="sidebar-link" data-target="transfert" onclick="window.location.href='transfert.html'">
+          <i class="fas fa-exchange-alt"></i><span>Transfert d'argent</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Mes données</div>
+        <a class="sidebar-link" data-target="orders" onclick="showPanel('orders',this)">
+          <i class="fas fa-list-alt"></i><span>Mes commandes</span>
+          <span class="sidebar-badge" id="pending-badge">2</span>
+        </a>
+        <a class="sidebar-link" data-target="tickets" onclick="showPanel('tickets',this)">
+          <i class="fas fa-ticket-alt"></i><span>Réclamations</span>
+        </a>
+        <a class="sidebar-link" data-target="notifications" onclick="showPanel('notifications',this)">
+          <i class="fas fa-bell"></i><span>Notifications</span>
+          <span class="sidebar-badge" id="notif-sidebar-badge">2</span>
+        </a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Mon compte</div>
+        <a class="sidebar-link" data-target="profile" onclick="showPanel('profile',this)">
+          <i class="fas fa-user-circle"></i><span>Mon profil</span>
+        </a>
+      </div>
+    </nav>
+    <!-- Sidebar footer -->
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-avatar">?</div>
+      <div>
+        <div class="sidebar-user-name" id="sidebar-user-name">Chargement...</div>
+        <div class="sidebar-user-role">Client</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main" id="dashboard-main">
+    <!-- PANEL: DASHBOARD -->
+    <div class="panel active" id="panel-dashboard" data-title="Tableau de bord">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><a href="index.html">Accueil</a><span class="sep">/</span><span>Tableau de bord</span></div>
+          <h1 class="page-title">Bonjour, <span id="welcome-name" style="color:var(--orange)">Client</span> 👋</h1>
+          <p class="page-subtitle">Voici un résumé de votre activité</p>
+        </div>
+        <a href="commander.html" class="btn btn-primary"><i class="fas fa-plus"></i> Nouvelle commande</a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-shopping-bag"></i></div>
+          <div class="stat-value" id="stat-total-orders">0</div>
+          <div class="stat-label">Commandes totales</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-value" id="stat-done-orders">0</div>
+          <div class="stat-label">Commandes terminées</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+          <div class="stat-value" id="stat-pending-orders">0</div>
+          <div class="stat-label">En cours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-ticket-alt"></i></div>
+          <div class="stat-value" id="stat-tickets">0</div>
+          <div class="stat-label">Tickets ouverts</div>
+        </div>
+      </div>
+
+      <!-- Commandes récentes + Accès rapides -->
+      <div class="grid-2" style="gap:24px">
+        <!-- Commandes récentes -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h3 class="card-title">Commandes récentes</h3>
+            <button class="btn btn-outline btn-sm" onclick="showPanel('orders',null)">Voir tout</button>
+          </div>
+          <div id="recent-orders-list"></div>
+        </div>
+
+        <!-- Accès rapides + Quick actions -->
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header">
+              <h3 class="card-title">Accès rapides</h3>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <a href="commander.html?service=internet" class="card" style="padding:16px;text-align:center;text-decoration:none;border:2px solid var(--gray-border)" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--gray-border)'">
+                <i class="fas fa-wifi" style="font-size:1.5rem;color:var(--orange);display:block;margin-bottom:8px"></i>
+                <div style="font-weight:700;font-size:0.88rem">Internet</div>
+              </a>
+              <a href="commander.html?service=appel" class="card" style="padding:16px;text-align:center;text-decoration:none;border:2px solid var(--gray-border)" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--gray-border)'">
+                <i class="fas fa-phone-alt" style="font-size:1.5rem;color:var(--orange);display:block;margin-bottom:8px"></i>
+                <div style="font-weight:700;font-size:0.88rem">Appel</div>
+              </a>
+              <a href="transfert.html" class="card" style="padding:16px;text-align:center;text-decoration:none;border:2px solid var(--gray-border)" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--gray-border)'">
+                <i class="fas fa-exchange-alt" style="font-size:1.5rem;color:var(--orange);display:block;margin-bottom:8px"></i>
+                <div style="font-weight:700;font-size:0.88rem">Transfert</div>
+              </a>
+              <a href="#" onclick="showPanel('tickets',null)" class="card" style="padding:16px;text-align:center;text-decoration:none;border:2px solid var(--gray-border)" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--gray-border)'">
+                <i class="fas fa-headset" style="font-size:1.5rem;color:var(--orange);display:block;margin-bottom:8px"></i>
+                <div style="font-weight:700;font-size:0.88rem">Support</div>
+              </a>
+            </div>
+          </div>
+          <!-- Bannière partenaire -->
+          <div style="background:linear-gradient(135deg,var(--orange),var(--orange-dark));border-radius:var(--radius);padding:20px;color:white">
+            <div style="font-weight:800;font-size:1.1rem;margin-bottom:8px">💼 Devenez Partenaire !</div>
+            <p style="font-size:0.85rem;opacity:0.9;margin-bottom:14px">Exécutez des commandes et gagnez des commissions attractives.</p>
+            <a href="#" class="btn btn-white btn-sm">En savoir plus →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: COMMANDES -->
+    <div class="panel" id="panel-orders" data-title="Mes commandes">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><a href="#">Dashboard</a><span class="sep">/</span><span>Commandes</span></div>
+          <h1 class="page-title">Mes commandes</h1>
+        </div>
+        <a href="commander.html" class="btn btn-primary"><i class="fas fa-plus"></i> Nouvelle commande</a>
+      </div>
+
+      <!-- Filtres -->
+      <div class="card" style="padding:16px;margin-bottom:20px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <select class="form-select" id="filter-status" style="width:auto" onchange="filterOrders()">
+            <option value="">Tous les statuts</option>
+            <option value="pending">En attente paiement</option>
+            <option value="paid">Paiement reçu</option>
+            <option value="processing">En traitement</option>
+            <option value="done">Terminée</option>
+            <option value="rejected">Rejetée</option>
+          </select>
+          <select class="form-select" id="filter-op" style="width:auto" onchange="filterOrders()">
+            <option value="">Tous les opérateurs</option>
+            <option value="orange">Orange</option>
+            <option value="mtn">MTN</option>
+            <option value="moov">Moov</option>
+            <option value="wave">Wave</option>
+          </select>
+          <input type="text" class="form-control" id="filter-search" placeholder="Rechercher..." style="width:220px" oninput="filterOrders()">
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="orders-table">
+          <thead>
+            <tr>
+              <th>N° Commande</th>
+              <th>Opérateur</th>
+              <th>Produit</th>
+              <th>Bénéficiaire</th>
+              <th>Total</th>
+              <th>Statut</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL: TICKETS -->
+    <div class="panel" id="panel-tickets" data-title="Réclamations">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><a href="#">Dashboard</a><span class="sep">/</span><span>Réclamations</span></div>
+          <h1 class="page-title">Mes réclamations</h1>
+        </div>
+        <button class="btn btn-primary" onclick="openTicketModal()"><i class="fas fa-plus"></i> Nouveau ticket</button>
+      </div>
+      <div id="tickets-list"></div>
+    </div>
+
+    <!-- PANEL: NOTIFICATIONS -->
+    <div class="panel" id="panel-notifications" data-title="Notifications">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><a href="#">Dashboard</a><span class="sep">/</span><span>Notifications</span></div>
+          <h1 class="page-title">Notifications</h1>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="markAllRead()"><i class="fas fa-check-double"></i> Tout marquer lu</button>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+
+    <!-- PANEL: PROFIL -->
+    <div class="panel" id="panel-profile" data-title="Mon profil">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><a href="#">Dashboard</a><span class="sep">/</span><span>Profil</span></div>
+          <h1 class="page-title">Mon profil</h1>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:24px;align-items:start">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Informations personnelles</h3></div>
+          <form onsubmit="updateProfile(event)">
+            <div class="form-group">
+              <label class="form-label">Prénom</label>
+              <input type="text" class="form-control" id="profile-prenom">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nom</label>
+              <input type="text" class="form-control" id="profile-nom">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone</label>
+              <input type="tel" class="form-control" id="profile-tel">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="profile-email">
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Enregistrer</button>
+          </form>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><h3 class="card-title">Changer le mot de passe</h3></div>
+            <form onsubmit="changePassword(event)">
+              <div class="form-group">
+                <label class="form-label">Mot de passe actuel</label>
+                <input type="password" class="form-control" placeholder="••••••••">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nouveau mot de passe</label>
+                <input type="password" class="form-control" placeholder="Minimum 6 caractères">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirmer</label>
+                <input type="password" class="form-control" placeholder="Répétez le mot de passe">
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> Modifier</button>
+            </form>
+          </div>
+          <div class="card" style="border:2px solid #fee2e2;">
+            <div style="font-weight:700;color:var(--danger);margin-bottom:8px"><i class="fas fa-exclamation-triangle"></i> Zone dangereuse</div>
+            <p style="font-size:0.88rem;color:var(--gray);margin-bottom:16px">La déconnexion effacera votre session.</p>
+            <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="Auth.logout()">
+              <i class="fas fa-sign-out-alt"></i> Se déconnecter
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal détail commande -->
+<div class="modal-overlay" id="order-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-receipt" style="color:var(--orange);margin-right:8px"></i>Détail commande</h3>
+      <button class="modal-close" onclick="Modal.close('order-detail-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="order-detail-body"></div>
+  </div>
+</div>
+
+<!-- Modal ticket -->
+<div class="modal-overlay" id="ticket-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-ticket-alt" style="color:var(--orange);margin-right:8px"></i>Nouveau ticket</h3>
+      <button class="modal-close" onclick="Modal.close('ticket-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="ticket-form" onsubmit="submitTicket(event)">
+        <div class="form-group">
+          <label class="form-label">Catégorie</label>
+          <select class="form-select" id="ticket-cat" required>
+            <option value="">Choisissez une catégorie</option>
+            <option>Paiement</option>
+            <option>Retard</option>
+            <option>Produit non reçu</option>
+            <option>Erreur de numéro</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commande concernée</label>
+          <select class="form-select" id="ticket-order">
+            <option value="">Aucune commande spécifique</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sujet</label>
+          <input type="text" class="form-control" id="ticket-sujet" placeholder="Décrivez brièvement votre problème" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" id="ticket-desc" rows="4" placeholder="Donnez plus de détails..." required style="resize:vertical"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> Envoyer le ticket</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal paiement (pour redirections) -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fas fa-credit-card" style="color:var(--orange);margin-right:8px"></i>Paiement</h3>
+      <button class="modal-close" onclick="Modal.close('payment-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="payment-modal-body"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  // ── Init ──────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!Auth.requireAuth('client')) return;
+    loadClientDashboard();
+  });
+
+  function loadClientDashboard() {
+    const u = App.currentUser;
+    document.getElementById('welcome-name').textContent = u.prenom;
+    document.getElementById('header-name').textContent = u.prenom + ' ' + u.nom;
+    document.getElementById('header-avatar').textContent = (u.prenom[0] + u.nom[0]).toUpperCase();
+    document.getElementById('sidebar-avatar').textContent = (u.prenom[0] + u.nom[0]).toUpperCase();
+    document.getElementById('sidebar-user-name').textContent = u.prenom + ' ' + u.nom;
+    // Profil
+    document.getElementById('profile-prenom').value = u.prenom;
+    document.getElementById('profile-nom').value = u.nom;
+    document.getElementById('profile-tel').value = u.tel;
+    document.getElementById('profile-email').value = u.email;
+    // Commandes
+    const myOrders = DemoData.orders.filter(o => o.clientId === u.id);
+    document.getElementById('stat-total-orders').textContent = myOrders.length;
+    document.getElementById('stat-done-orders').textContent = myOrders.filter(o => o.status === 'done').length;
+    document.getElementById('stat-pending-orders').textContent = myOrders.filter(o => !['done','rejected','cancelled'].includes(o.status)).length;
+    // Tickets
+    const myTickets = DemoData.tickets.filter(t => t.clientId === u.id && t.status === 'ouvert');
+    document.getElementById('stat-tickets').textContent = myTickets.length;
+    // Recent orders
+    renderRecentOrders(myOrders.slice(-3).reverse());
+    renderAllOrders(myOrders);
+    renderTickets();
+    renderNotifications();
+    // Populate order select in ticket form
+    const orderSel = document.getElementById('ticket-order');
+    myOrders.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.id;
+      opt.textContent = `${o.id} — ${o.produit}`;
+      orderSel.appendChild(opt);
+    });
+    // Notification count
+    const unread = DemoData.notifications.filter(n => n.userId === u.id && !n.read).length;
+    document.getElementById('notif-badge').textContent = unread;
+    document.getElementById('notif-sidebar-badge').textContent = unread;
+    if (unread === 0) {
+      document.getElementById('notif-badge').style.display = 'none';
+      document.getElementById('notif-sidebar-badge').style.display = 'none';
+    }
+    // Pending badge
+    const pend = myOrders.filter(o => !['done','rejected','cancelled'].includes(o.status)).length;
+    document.getElementById('pending-badge').textContent = pend;
+  }
+
+  function renderRecentOrders(orders) {
+    const el = document.getElementById('recent-orders-list');
+    if (!orders.length) { el.innerHTML = '<p style="text-align:center;padding:20px;color:var(--gray)">Aucune commande</p>'; return; }
+    el.innerHTML = orders.map(o => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-border);cursor:pointer" onclick="showOrderDetail('${o.id}')">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="width:36px;height:36px;font-size:0.8rem;background:var(--orange-bg);color:var(--orange)">${Utils.getOperator(o.operateur).short}</div>
+          <div>
+            <div style="font-weight:700;font-size:0.88rem">${o.id}</div>
+            <div style="font-size:0.78rem;color:var(--gray)">${o.produit}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          ${Utils.getStatusBadge(o.status)}
+          <div style="font-size:0.78rem;color:var(--gray);margin-top:2px">${Utils.formatCurrency(o.total)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderAllOrders(orders) {
+    const tbody = document.getElementById('orders-tbody');
+    if (!orders.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--gray)">Aucune commande trouvée</td></tr>';
+      return;
+    }
+    tbody.innerHTML = orders.reverse().map(o => `
+      <tr class="order-row" onclick="showOrderDetail('${o.id}')">
+        <td><strong>${o.id}</strong></td>
+        <td>${Utils.getOperatorBadge(o.operateur)}</td>
+        <td>${o.produit}</td>
+        <td>${o.beneficiaire}</td>
+        <td><strong style="color:var(--orange)">${Utils.formatCurrency(o.total)}</strong></td>
+        <td>${Utils.getStatusBadge(o.status)}</td>
+        <td>${Utils.formatDateShort(o.createdAt)}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();showOrderDetail('${o.id}')"><i class="fas fa-eye"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  function filterOrders() {
+    const status = document.getElementById('filter-status').value;
+    const op = document.getElementById('filter-op').value;
+    const search = document.getElementById('filter-search').value.toLowerCase();
+    const u = App.currentUser;
+    let orders = DemoData.orders.filter(o => o.clientId === u.id);
+    if (status) orders = orders.filter(o => o.status === status);
+    if (op) orders = orders.filter(o => o.operateur === op);
+    if (search) orders = orders.filter(o => o.id.toLowerCase().includes(search) || o.produit.toLowerCase().includes(search) || o.beneficiaire.includes(search));
+    renderAllOrders(orders);
+  }
+
+  function showOrderDetail(orderId) {
+    const o = DemoData.orders.find(x => x.id === orderId);
+    if (!o) return;
+    const statusIndex = App.orderStatuses.findIndex(s => s.key === o.status);
+    const timelineHtml = App.orderStatuses.map((s, i) => {
+      let cls = '';
+      if (i < statusIndex) cls = 'done';
+      else if (i === statusIndex) cls = 'current';
+      return `<div class="status-item ${cls}">
+        <div class="status-dot"><i class="fas ${i < statusIndex ? 'fa-check' : 'fa-circle'}" style="font-size:0.7rem"></i></div>
+        <div class="status-content">
+          <div class="status-title">${s.label}</div>
+          ${i === statusIndex ? `<div class="status-time">${Utils.formatDate(o.updatedAt)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('order-detail-body').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-size:1.4rem;font-weight:900;color:var(--orange)">${o.id}</div>
+          <div style="font-size:0.85rem;color:var(--gray)">Créé le ${Utils.formatDate(o.createdAt)}</div>
+        </div>
+        ${Utils.getStatusBadge(o.status)}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+        <div style="background:var(--gray-light);padding:14px;border-radius:var(--radius-sm)">
+          <div style="font-size:0.78rem;color:var(--gray)">Opérateur</div>
+          <div style="font-weight:700">${Utils.getOperator(o.operateur).name}</div>
+        </div>
+        <div style="background:var(--gray-light);padding:14px;border-radius:var(--radius-sm)">
+          <div style="font-size:0.78rem;color:var(--gray)">Produit</div>
+          <div style="font-weight:700">${o.produit}</div>
+        </div>
+        <div style="background:var(--gray-light);padding:14px;border-radius:var(--radius-sm)">
+          <div style="font-size:0.78rem;color:var(--gray)">Bénéficiaire</div>
+          <div style="font-weight:700">${o.beneficiaire}</div>
+        </div>
+        <div style="background:var(--orange-bg);padding:14px;border-radius:var(--radius-sm)">
+          <div style="font-size:0.78rem;color:var(--gray)">Total payé</div>
+          <div style="font-weight:900;color:var(--orange);font-size:1.2rem">${Utils.formatCurrency(o.total)}</div>
+        </div>
+      </div>
+      <h4 style="font-weight:700;margin-bottom:16px;font-size:0.9rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray)">Suivi de commande</h4>
+      <div class="status-timeline">${timelineHtml}</div>
+    `;
+    Modal.open('order-detail-modal');
+  }
+
+  function renderTickets() {
+    const u = App.currentUser;
+    const tickets = DemoData.tickets.filter(t => t.clientId === u.id);
+    const el = document.getElementById('tickets-list');
+    if (!tickets.length) {
+      el.innerHTML = `<div class="card" style="text-align:center;padding:40px">
+        <i class="fas fa-ticket-alt" style="font-size:3rem;color:var(--gray-border);margin-bottom:16px;display:block"></i>
+        <p style="color:var(--gray)">Aucun ticket de réclamation</p>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="openTicketModal()"><i class="fas fa-plus"></i> Créer un ticket</button>
+      </div>`;
+      return;
+    }
+    const statusColors = { ouvert: 'warning', 'en cours': 'info', resolu: 'success', ferme: 'dark' };
+    el.innerHTML = tickets.map(t => `
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="font-weight:800;font-size:1rem;margin-bottom:4px">${t.sujet}</div>
+            <div style="font-size:0.85rem;color:var(--gray);margin-bottom:8px"><i class="fas fa-tag" style="margin-right:6px"></i>${t.categorie} • ${Utils.formatDateShort(t.createdAt)}</div>
+            <p style="font-size:0.9rem;color:var(--dark);line-height:1.6">${t.description}</p>
+          </div>
+          <span class="badge badge-${statusColors[t.status] || 'dark'}" style="text-transform:capitalize">${t.status}</span>
+        </div>
+        ${t.orderId ? `<div style="margin-top:12px;padding:8px 12px;background:var(--gray-light);border-radius:var(--radius-sm);font-size:0.85rem"><i class="fas fa-receipt" style="color:var(--orange);margin-right:6px"></i>Commande : <strong>${t.orderId}</strong></div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function renderNotifications() {
+    const u = App.currentUser;
+    const notifs = DemoData.notifications.filter(n => n.userId === u.id);
+    const el = document.getElementById('notif-list');
+    if (!notifs.length) {
+      el.innerHTML = '<p style="text-align:center;padding:40px;color:var(--gray)">Aucune notification</p>';
+      return;
+    }
+    el.innerHTML = notifs.map(n => `
+      <div class="notif-item ${n.read ? '' : 'unread'}" onclick="markRead('${n.id}')">
+        ${!n.read ? '<div class="notif-dot"></div>' : '<div style="width:8px;flex-shrink:0"></div>'}
+        <div>
+          <div style="font-size:0.9rem;font-weight:${n.read?'500':'700'}">${n.msg}</div>
+          <div style="font-size:0.78rem;color:var(--gray);margin-top:4px">${Utils.formatDate(n.time)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function markRead(id) {
+    const n = DemoData.notifications.find(x => x.id === id);
+    if (n) { n.read = true; renderNotifications(); }
+  }
+  function markAllRead() {
+    const u = App.currentUser;
+    DemoData.notifications.filter(n => n.userId === u.id).forEach(n => n.read = true);
+    renderNotifications();
+    document.getElementById('notif-badge').style.display = 'none';
+    document.getElementById('notif-sidebar-badge').style.display = 'none';
+  }
+
+  function openTicketModal() { Modal.open('ticket-modal'); }
+  function openNotifPanel() { showPanel('notifications', null); }
+
+  function submitTicket(e) {
+    e.preventDefault();
+    const u = App.currentUser;
+    const ticket = {
+      id: 'TKT' + Date.now().toString().slice(-6),
+      clientId: u.id,
+      orderId: document.getElementById('ticket-order').value,
+      categorie: document.getElementById('ticket-cat').value,
+      sujet: document.getElementById('ticket-sujet').value,
+      description: document.getElementById('ticket-desc').value,
+      status: 'ouvert',
+      createdAt: new Date().toISOString()
+    };
+    DemoData.tickets.push(ticket);
+    Modal.close('ticket-modal');
+    Toast.show('Ticket créé ! Notre équipe vous contactera sous 24h.', 'success');
+    renderTickets();
+    document.getElementById('ticket-form').reset();
+  }
+
+  function showPanel(id, link) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id)?.classList.add('active');
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    if (link) link.classList.add('active');
+  }
+
+  function updateProfile(e) {
+    e.preventDefault();
+    Toast.show('Profil mis à jour avec succès', 'success');
+  }
+  function changePassword(e) {
+    e.preventDefault();
+    Toast.show('Mot de passe modifié avec succès', 'success');
+  }
+</script>
+</body>
+</html>
